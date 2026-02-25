@@ -1,12 +1,18 @@
 # CG 2025/2026
 
-## Group T0xG0y
+## Group T06G04
 
 ## TP 1 Notes
 
-(add your main observations/remarks about your experiments here, in a bulleted list, and remove this line. Some examples below)
+- In Exercise 1 we created the classes MyTriangle and MyParallelogram, following the example of MyDiamond.
 
-- In exercise 1 we observed X
-- In exercise 2 we had difficulties in Y
+- We added the necessary imports in MyScene and implemented checkboxes in MyInterface to control the visibility of each object.
+
+- The parallelogram was implemented as double-sided by repeating the indices in reverse order.
+
+- In Exercise 2 we created the additional pieces MyTriangleSmall and MyTriangleBig, adjusting the vertex coordinates accordingly.
+
+- All required class names, commits and tags were respected according to the instructions.
 
 ![Screenshot 1](screenshots/cg-t0xgxx-tp1-n.png)
+![Screenshot 2](screenshots/cg-t06g04-tp1-1.png)
