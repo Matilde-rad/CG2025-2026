@@ -1,6 +1,6 @@
 # CG 2025/2026
 
-## Group T0xG0y
+## Group T06G04
 | Name             | Number    | E-Mail             |
 | ---------------- | --------- | ------------------ |
 | Felipe Ramos         | 202303505 | up202303505@up.pt         |
