@@ -3,8 +3,10 @@
 ## Group T0xG0y
 | Name             | Number    | E-Mail             |
 | ---------------- | --------- | ------------------ |
-| John Doe         | 201901010 | ...                |
-| Jane Doe         | 201901011 | ...                |
+| Felipe Ramos         | 202303505 | up202303505@up.pt         |
+| Matilde Duarte         | 202308996 | up202308996@up.pt                |
+| Rodrigo Leite         | 202205322 | up202205322@up.pt                |
+
 
 ----
 
