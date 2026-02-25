@@ -32,9 +32,9 @@ export class MyScene extends CGFscene {
     this.parallelogram = new MyParallelogram(this);
     //Objects connected to MyInterface
     this.displayAxis = true;
-    this.activeTriangle = false;
+    this.activeTriangle = false
     this.activeParallelogram = false;
-    this.activeDiamond = false;
+    this.activeDiamond = true;
     this.scaleFactor = 1;
   }
   initLights() {
@@ -71,9 +71,6 @@ export class MyScene extends CGFscene {
 
     // Draw axis
     if (this.displayAxis) this.axis.display();
-    if (this.activeTriangle) this.triangle.display();
-    if (this.activeParallelogram) this.parallelogram.display();
-    if (this.activeDiamond) this.diamond.display();
     this.setDefaultAppearance();
 
     var sca = [
@@ -98,6 +95,10 @@ export class MyScene extends CGFscene {
     this.multMatrix(sca);
 
     // ---- BEGIN Primitive drawing section
+    
+    if (this.activeTriangle) this.triangle.display();
+    if (this.activeParallelogram) this.parallelogram.display();
+    if (this.activeDiamond) this.diamond.display();
 
    // this.triangle.display();
 
