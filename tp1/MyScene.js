@@ -1,4 +1,4 @@
-import { CGFscene, CGFcamera, CGFaxis } from "../lib/CGF.js";
+import { CGFscene, CGFcamera, CGFaxis, CGFappearance } from "../lib/CGF.js";
 import { MyDiamond } from "./MyDiamond.js";
 import { MyTriangle } from "./MyTriangle.js";
 import { MyParallelogram } from "./MyParallelogram.js";
@@ -13,7 +13,7 @@ export class MyScene extends CGFscene {
   }
   init(application) {
     super.init(application);
-    
+
     this.initCameras();
     this.initLights();
 
@@ -30,6 +30,24 @@ export class MyScene extends CGFscene {
     this.diamond = new MyDiamond(this);
     this.triangle = new MyTriangle(this);
     this.parallelogram = new MyParallelogram(this);
+
+    this.triangleMat = new CGFappearance(this);
+    this.triangleMat.setAmbient(0.1, 0.1, 0.1, 1);
+    this.triangleMat.setDiffuse(0.2, 0.8, 0.2, 1);   // green
+    this.triangleMat.setSpecular(0.2, 0.2, 0.2, 1);
+    this.triangleMat.setShininess(10);
+
+    this.diamondMat = new CGFappearance(this);
+    this.diamondMat.setAmbient(0.1, 0.1, 0.1, 1);
+    this.diamondMat.setDiffuse(0.8, 0.2, 0.2, 1);    // red
+    this.diamondMat.setSpecular(0.2, 0.2, 0.2, 1);
+    this.diamondMat.setShininess(10);
+
+    this.parallelogramMat = new CGFappearance(this);
+    this.parallelogramMat.setAmbient(0.1, 0.1, 0.1, 1);
+    this.parallelogramMat.setDiffuse(0.2, 0.2, 0.9, 1); // blue
+    this.parallelogramMat.setSpecular(0.2, 0.2, 0.2, 1);
+    this.parallelogramMat.setShininess(10);
     //Objects connected to MyInterface
     this.displayAxis = true;
     this.activeTriangle = false
@@ -95,12 +113,21 @@ export class MyScene extends CGFscene {
     this.multMatrix(sca);
 
     // ---- BEGIN Primitive drawing section
-    
-    if (this.activeTriangle) this.triangle.display();
-    if (this.activeParallelogram) this.parallelogram.display();
-    if (this.activeDiamond) this.diamond.display();
 
-   // this.triangle.display();
+    if (this.activeTriangle) {
+      this.triangleMat.apply();
+      this.triangle.display();
+    }
+
+    if (this.activeParallelogram) {
+      this.parallelogramMat.apply();
+      this.parallelogram.display();
+    }
+
+    if (this.activeDiamond) {
+      this.diamondMat.apply();
+      this.diamond.display();
+    }
 
     // ---- END Primitive drawing section
   }
