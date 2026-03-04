@@ -1,7 +1,8 @@
-import { CGFscene, CGFcamera, CGFaxis, CGFappearance } from "../lib/CGF.js";
+import { CGFappearance, CGFaxis, CGFcamera, CGFscene } from "../lib/CGF.js";
 import { MyDiamond } from "./MyDiamond.js";
-import { MyTriangle } from "./MyTriangle.js";
 import { MyParallelogram } from "./MyParallelogram.js";
+import { MyTangram } from "./MyTangram.js";
+import { MyTriangle } from "./MyTriangle.js";
 import { MyTriangleBig } from "./MyTriangleBig.js";
 import { MyTriangleSmall } from "./MyTriangleSmall.js";
 /**
@@ -33,6 +34,7 @@ export class MyScene extends CGFscene {
     this.parallelogram = new MyParallelogram(this);
     this.triangleBig = new MyTriangleBig(this);
     this.triangleSmall = new MyTriangleSmall(this);
+    this.tangram = new MyTangram(this);
 
     this.triangleMat = new CGFappearance(this);
     this.triangleMat.setAmbient(0.1, 0.1, 0.1, 1);
@@ -51,13 +53,15 @@ export class MyScene extends CGFscene {
     this.parallelogramMat.setDiffuse(0.2, 0.2, 0.9, 1); // blue
     this.parallelogramMat.setSpecular(0.2, 0.2, 0.2, 1);
     this.parallelogramMat.setShininess(10);
+    
     //Objects connected to MyInterface
     this.displayAxis = true;
     this.activeTriangle = false
     this.activeParallelogram = false;
     this.activeDiamond = false;
-    this.activeTriangleBig = true;
-    this.activeTriangleSmall = true;
+    this.activeTriangleBig = false;
+    this.activeTriangleSmall = false;
+    this.activeTangram = true;
     this.scaleFactor = 1;
   }
   initLights() {
@@ -144,6 +148,10 @@ export class MyScene extends CGFscene {
       this.triangleSmall.display();
     }
     
+    if (this.activeTangram) {
+      this.tangram.display();
+    }
+
     // ---- END Primitive drawing section
   }
 }
