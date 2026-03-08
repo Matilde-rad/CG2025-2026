@@ -151,15 +151,14 @@ export class MyScene extends CGFscene {
       this.triangleSmall.display();
     }
     
-    // Transform whole set to XZ plane with upper-left of base at origin
-    this.pushMatrix();
-    this.translate(0.5, 0, 0.5);
+this.pushMatrix();
+    this.translate(5, 0, 5);
     this.rotate(-Math.PI / 2, 1, 0, 0);
 
     if (this.activeUnitCube) {
-      // Cube as base behind tangram
       this.pushMatrix();
-      this.translate(0, 0, -0.5);
+      this.translate(0, 0, -5);
+      this.scale(10, 10, 10);
       this.unitCube.display();
       this.popMatrix();
     }
