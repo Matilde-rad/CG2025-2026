@@ -5,6 +5,7 @@ import { MyTangram } from "./MyTangram.js";
 import { MyTriangle } from "./MyTriangle.js";
 import { MyTriangleBig } from "./MyTriangleBig.js";
 import { MyTriangleSmall } from "./MyTriangleSmall.js";
+import { MyUnitCube } from "./MyUnitCube.js";
 /**
  * MyScene
  * @constructor
@@ -35,6 +36,7 @@ export class MyScene extends CGFscene {
     this.triangleBig = new MyTriangleBig(this);
     this.triangleSmall = new MyTriangleSmall(this);
     this.tangram = new MyTangram(this);
+    this.unitCube = new MyUnitCube(this);
 
     this.triangleMat = new CGFappearance(this);
     this.triangleMat.setAmbient(0.1, 0.1, 0.1, 1);
@@ -62,6 +64,7 @@ export class MyScene extends CGFscene {
     this.activeTriangleBig = false;
     this.activeTriangleSmall = false;
     this.activeTangram = true;
+    this.activeUnitCube = true;
     this.scaleFactor = 1;
   }
   initLights() {
@@ -148,9 +151,24 @@ export class MyScene extends CGFscene {
       this.triangleSmall.display();
     }
     
+    // Transform whole set to XZ plane with upper-left of base at origin
+    this.pushMatrix();
+    this.translate(0.5, 0, 0.5);
+    this.rotate(-Math.PI / 2, 1, 0, 0);
+
+    if (this.activeUnitCube) {
+      // Cube as base behind tangram
+      this.pushMatrix();
+      this.translate(0, 0, -0.5);
+      this.unitCube.display();
+      this.popMatrix();
+    }
+
     if (this.activeTangram) {
       this.tangram.display();
     }
+
+    this.popMatrix();
 
     // ---- END Primitive drawing section
   }

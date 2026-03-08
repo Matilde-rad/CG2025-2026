@@ -25,6 +25,7 @@ export class MyInterface extends CGFinterface {
         this.gui.add(this.scene, 'activeTriangleBig').name('Big Triangle');~
         this.gui.add(this.scene, 'activeTriangleSmall').name('Small Triangle');
         this.gui.add(this.scene, 'activeTangram').name('Tangram');
+        this.gui.add(this.scene, 'activeUnitCube').name('Unit Cube');
         //Slider element in GUI
         this.gui.add(this.scene, 'scaleFactor', 0.1, 5).name('Scale Factor');
 
