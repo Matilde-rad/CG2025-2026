@@ -43,6 +43,8 @@ export class MyScene extends CGFscene {
         this.displayNormals = false;
         this.objectComplexity = 0.5;
         this.scaleFactor = 2.0;
+        this.light0Intensity = 1.0;
+        this.light1Intensity = 1.0;
 
     }
     initLights() {
@@ -96,6 +98,17 @@ export class MyScene extends CGFscene {
         this.customMaterial.setShininess(this.customMaterialValues['Shininess']);
 
     };
+    updateLightIntensity(lightIndex){
+        if (lightIndex === 0) {
+            this.lights[0].setDiffuse(this.light0Intensity, this.light0Intensity, this.light0Intensity, 1.0);
+            this.lights[0].setSpecular(this.light0Intensity, this.light0Intensity, this.light0Intensity, 1.0);
+            this.lights[0].update();
+        } else if (lightIndex === 1) {
+            this.lights[1].setDiffuse(this.light1Intensity, this.light1Intensity, this.light1Intensity, 1.0);
+            this.lights[1].setSpecular(this.light1Intensity, this.light1Intensity, this.light1Intensity, 1.0);
+            this.lights[1].update();
+        }
+    }
 
     updateObjectComplexity(){
         this.objects[this.selectedObject].updateBuffers(this.objectComplexity);

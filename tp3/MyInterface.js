@@ -25,6 +25,7 @@ export class MyInterface extends CGFinterface {
         this.gui.add(this.scene, 'selectedObject', this.scene.objectIDs).name('Selected Object').onChange(this.scene.updateObjectComplexity.bind(this.scene));
 
         this.gui.add(this.scene, 'scaleFactor', 0.1, 10.0).name('Scale');
+
         this.gui.add(this.scene, 'objectComplexity', 0.01, 1.0).onChange(this.scene.updateObjectComplexity.bind(this.scene));
 
         this.gui.add(this.scene, 'selectedMaterial', this.scene.materialIDs).name('Selected Material');
@@ -32,6 +33,7 @@ export class MyInterface extends CGFinterface {
         // a folder for grouping parameters for one of the lights
         var f0 = this.gui.addFolder('Light 0 ');
         f0.add(this.scene.lights[0], 'enabled').name("Enabled");
+        f0.add(this.scene, 'light0Intensity', 0.1, 3.0).name('Light 0 Intensity').onChange(this.scene.updateLightIntensity.bind(this.scene, 0));
         // a subfolder for grouping only the three coordinates of the light
         var sf0 = f0.addFolder('Light 0 Position');
         sf0.add(this.scene.lights[0].position, '0', -5.0, 5.0).name("X Position");
@@ -41,6 +43,8 @@ export class MyInterface extends CGFinterface {
         // similar but for light 1
         var f1 = this.gui.addFolder('Light 1 ');
         f1.add(this.scene.lights[1], 'enabled').name("Enabled");
+        f1.add(this.scene, 'light1Intensity', 0.1, 3.0).name('Light 1 Intensity').onChange(this.scene.updateLightIntensity.bind(this.scene, 1));
+
         var sf1 = f1.addFolder('Light 1 Position');
         sf1.add(this.scene.lights[1].position, '0', -5.0, 5.0).name("X Position");
         sf1.add(this.scene.lights[1].position, '1', -5.0, 5.0).name("Y Position");
@@ -58,7 +62,7 @@ export class MyInterface extends CGFinterface {
         f2.addColor(this.scene.customMaterialValues,'Specular').onChange(this.scene.updateCustomMaterial.bind(this.scene));
         f2.add(this.scene.customMaterialValues,'Shininess', 0, 100).onChange(this.scene.updateCustomMaterial.bind(this.scene));
 
-        return true;
+       return true;
     }
 
 
