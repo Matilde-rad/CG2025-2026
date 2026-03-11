@@ -11,6 +11,7 @@ export class MyScene extends CGFscene {
     constructor() {
         super();
     }
+
     init(application) {
         super.init(application);
         this.initCameras();
@@ -47,6 +48,7 @@ export class MyScene extends CGFscene {
         this.light1Intensity = 1.0;
 
     }
+
     initLights() {
         this.setGlobalAmbientLight(0.3, 0.3, 0.3, 1.0);
 
@@ -64,6 +66,7 @@ export class MyScene extends CGFscene {
         this.lights[1].setVisible(true);
         this.lights[1].update();
     }
+
     initCameras() {
         this.camera = new CGFcamera(0.4, 0.1, 500, vec3.fromValues(10, 10, 10), vec3.fromValues(0, 0, 0));
     }
@@ -98,6 +101,7 @@ export class MyScene extends CGFscene {
         this.customMaterial.setShininess(this.customMaterialValues['Shininess']);
 
     };
+
     updateLightIntensity(lightIndex){
         if (lightIndex === 0) {
             this.lights[0].setDiffuse(this.light0Intensity, this.light0Intensity, this.light0Intensity, 1.0);
@@ -155,6 +159,7 @@ export class MyScene extends CGFscene {
         // Labels and ID's for object selection on MyInterface
         this.materialIDs = {'Red Ambient': 0, 'Red Diffuse': 1, 'Red Specular': 2, 'Custom': 3 };
     }
+    
     display() {
         // ---- BEGIN Background, camera and axis setup
         // Clear image and depth buffer everytime we update the scene
