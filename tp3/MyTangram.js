@@ -65,69 +65,91 @@ export class MyTangram extends CGFobject {
     this.purpleMat.setShininess(10);
   }
 
+  updateBuffers(complexity) {
+    // Tangram complexity is fixed
+  }
+
+  enableNormalViz() {
+    this.diamond.enableNormalViz();
+    this.triangleSmall.enableNormalViz();
+    this.triangleBig.enableNormalViz();
+    this.triangle.enableNormalViz();
+    this.parallelogram.enableNormalViz();
+  }
+
+  disableNormalViz() {
+    this.diamond.disableNormalViz();
+    this.triangleSmall.disableNormalViz();
+    this.triangleBig.disableNormalViz();
+    this.triangle.disableNormalViz();
+    this.parallelogram.disableNormalViz();
+  }
+
   display() {
-    // PINK TRIANGLE
-    this.scene.pushMatrix();
-    this.scene.translate(-1.45, 2, 0);
-    this.scene.rotate((4.5 * Math.PI) / 4, 0, 0, 1);
-    this.pinkMat.apply();
-    this.triangle.display();
-    this.scene.popMatrix();
-
-    // ORANGE TRIANGLE (Large)
-    this.scene.pushMatrix();
-    this.scene.translate(0.6, -0.3, 0);
-    this.scene.rotate(Math.PI / 1.6, 0, 0, 1);
-    this.orangeMat.apply();
-    this.triangleBig.display();
-    this.scene.popMatrix();
-
-    // RED TRIANGLE (Small)
-    this.scene.pushMatrix();
-    this.scene.translate(-1.65, -0.19, 0);
-    this.scene.rotate((3.62 * Math.PI), 0, 0, 1);
-    this.redMat.apply();
-    this.triangleSmall.display();
-    this.scene.popMatrix();
-
-    // GREEN DIAMOND (placed with manual matrix via multMatrix)
-    this.scene.pushMatrix();
-    // rotation 22.5° (Math.PI/8) and translate (-1.1,1.1)
-    const c = Math.cos(Math.PI/8);
-    const s = Math.sin(Math.PI/8);
+    // Exact trig values for 22.5° increments
+    const c = Math.cos(Math.PI / 8);
+    const s = Math.sin(Math.PI / 8);
+    // Anchor position (diamond center)
     const tx = -1.1, ty = 1.1;
+
+    // GREEN DIAMOND (rotate π/8 via multMatrix)
+    this.scene.pushMatrix();
     const diamondMat = [
-      c,    s, 0, 0,
-      -s,   c, 0, 0,
-      0,    0, 1, 0,
-      tx,  ty, 0, 1
+      c,   s, 0, 0,
+      -s,  c, 0, 0,
+      0,   0, 1, 0,
+      tx, ty, 0, 1
     ];
     this.scene.multMatrix(diamondMat);
     this.greenMat.apply();
     this.diamond.display();
     this.scene.popMatrix();
 
-    // ORANGE PARALLELOGRAM
+    // PINK TRIANGLE (Medium) - rotate 9π/8
     this.scene.pushMatrix();
-    this.scene.translate(-1.89, -2.4, 0);
-    this.scene.rotate(-Math.PI / 2.6, 0, 0, 1);
+    this.scene.translate(tx - s, ty + c, 0);
+    this.scene.rotate(9 * Math.PI / 8, 0, 0, 1);
+    this.pinkMat.apply();
+    this.triangle.display();
+    this.scene.popMatrix();
+
+    // ORANGE TRIANGLE (Big) - rotate 5π/8
+    this.scene.pushMatrix();
+    this.scene.translate(2 * s + c + tx, -2 * c + s + ty, 0);
+    this.scene.rotate(5 * Math.PI / 8, 0, 0, 1);
+    this.orangeMat.apply();
+    this.triangleBig.display();
+    this.scene.popMatrix();
+
+    // RED TRIANGLE (Small) - rotate -3π/8
+    this.scene.pushMatrix();
+    this.scene.translate(s - c + tx, -c - s + ty, 0);
+    this.scene.rotate(-3 * Math.PI / 8, 0, 0, 1);
+    this.redMat.apply();
+    this.triangleSmall.display();
+    this.scene.popMatrix();
+
+    // ORANGE PARALLELOGRAM - rotate -3π/8, mirror x
+    this.scene.pushMatrix();
+    this.scene.translate(-2 * c + 3 * s + tx, -3 * c - 2 * s + ty, 0);
+    this.scene.rotate(-3 * Math.PI / 8, 0, 0, 1);
     this.scene.scale(-1, 1, 1);
     this.orangeMat.apply();
     this.parallelogram.display();
     this.scene.popMatrix();
 
-    // BLUE TRIANGLE (Large)
+    // BLUE TRIANGLE (Big) - rotate 7π/8
     this.scene.pushMatrix();
-    this.scene.translate(2.1, -0.3, 0);
-    this.scene.rotate(Math.PI / 1.15, 0, 0, 1);
+    this.scene.translate(6 * s + c + tx, -2 * c + s + ty, 0);
+    this.scene.rotate(7 * Math.PI / 8, 0, 0, 1);
     this.blueMat.apply();
     this.triangleBig.display();
     this.scene.popMatrix();
 
-    // PURPLE TRIANGLE (Small)
+    // PURPLE TRIANGLE (Small) - rotate -7π/8
     this.scene.pushMatrix();
-    this.scene.translate(3.55, -0.15, 0);
-    this.scene.rotate(-Math.PI / 1.14, 0, 0, 1);
+    this.scene.translate(3 * c + 5 * s + tx, -c - s + ty, 0);
+    this.scene.rotate(-7 * Math.PI / 8, 0, 0, 1);
     this.purpleMat.apply();
     this.triangleSmall.display();
     this.scene.popMatrix();
