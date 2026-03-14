@@ -22,11 +22,24 @@ export class MyTriangle extends CGFobject {
             0, 1, 2,
         ];
 
+        this.normals = [
+            0, 0, 1,	// Normal for vertex 0
+            0, 0, 1,	// Normal for vertex 1
+            0, 0, 1,	// Normal for vertex 2
+        ];
         //The defined indices (and corresponding vertices)
         //will be read in groups of three to draw triangles
         this.primitiveType = this.scene.gl.TRIANGLES;
 
         this.initGLBuffers();
+    }
+        updateBuffers(complexity){
+        this.nDivs = 1 +  Math.round(9 * complexity); //complexity varies 0-1, so nDivs varies 1-10
+        this.patchLength = 1.0 / this. nDivs;
+
+        // reinitialize buffers
+        this.initBuffers();
+        this.initNormalVizBuffers();
     }
 }
 
