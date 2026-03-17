@@ -25,44 +25,44 @@ export class MyTangram extends CGFobject {
     this.pinkMat = new CGFappearance(scene);
     this.pinkMat.setAmbient(1.0, 0.75, 0.8, 1);
     this.pinkMat.setDiffuse(1.0, 0.75, 0.8, 1);
-    this.pinkMat.setSpecular(0.2, 0.2, 0.2, 1);
-    this.pinkMat.setShininess(10);
+    this.pinkMat.setSpecular(1.0, 1.0, 1.0, 1);
+    this.pinkMat.setShininess(100);
 
     this.greenMat = new CGFappearance(scene);
     this.greenMat.setAmbient(0.0, 1.0, 0.0, 1);
     this.greenMat.setDiffuse(0.0, 1.0, 0.0, 1);
-    this.greenMat.setSpecular(0.2, 0.2, 0.2, 1);
-    this.greenMat.setShininess(10);
+    this.greenMat.setSpecular(1.0, 1.0, 1.0, 1);
+    this.greenMat.setShininess(100);
 
     this.redMat = new CGFappearance(scene);
     this.redMat.setAmbient(1.0, 0.0, 0.0, 1);
     this.redMat.setDiffuse(1.0, 0.0, 0.0, 1);
-    this.redMat.setSpecular(0.2, 0.2, 0.2, 1);
-    this.redMat.setShininess(10);
+    this.redMat.setSpecular(1.0, 1.0, 1.0, 1);
+    this.redMat.setShininess(100);
 
     this.yellowMat = new CGFappearance(scene);
     this.yellowMat.setAmbient(1.0, 1.0, 0.0, 1);
     this.yellowMat.setDiffuse(1.0, 1.0, 0.0, 1);
-    this.yellowMat.setSpecular(0.2, 0.2, 0.2, 1);
-    this.yellowMat.setShininess(10);
+    this.yellowMat.setSpecular(1.0, 1.0, 1.0, 1);
+    this.yellowMat.setShininess(100);
 
     this.orangeMat = new CGFappearance(scene);
     this.orangeMat.setAmbient(1.0, 0.647, 0.0, 1);
     this.orangeMat.setDiffuse(1.0, 0.647, 0.0, 1);
-    this.orangeMat.setSpecular(0.2, 0.2, 0.2, 1);
-    this.orangeMat.setShininess(10);
+    this.orangeMat.setSpecular(1.0, 1.0, 1.0, 1);
+    this.orangeMat.setShininess(100);
 
     this.blueMat = new CGFappearance(scene);
     this.blueMat.setAmbient(0.0, 0.0, 1.0, 1);
     this.blueMat.setDiffuse(0.0, 0.0, 1.0, 1);
-    this.blueMat.setSpecular(0.2, 0.2, 0.2, 1);
-    this.blueMat.setShininess(10);
+    this.blueMat.setSpecular(1.0, 1.0, 1.0, 1);
+    this.blueMat.setShininess(100);
 
     this.purpleMat = new CGFappearance(scene);
     this.purpleMat.setAmbient(0.627, 0.125, 0.941, 1);
     this.purpleMat.setDiffuse(0.627, 0.125, 0.941, 1);
-    this.purpleMat.setSpecular(0.2, 0.2, 0.2, 1);
-    this.purpleMat.setShininess(10);
+    this.purpleMat.setSpecular(1.0, 1.0, 1.0, 1);
+    this.purpleMat.setShininess(100);
   }
 
   updateBuffers(complexity) {
@@ -92,7 +92,7 @@ export class MyTangram extends CGFobject {
     // Anchor position (diamond center)
     const tx = -1.1, ty = 1.1;
 
-    // GREEN DIAMOND (rotate π/8 via multMatrix)
+    // DIAMOND with Custom material from interface (rotate π/8 via multMatrix)
     this.scene.pushMatrix();
     const diamondMat = [
       c,   s, 0, 0,
@@ -101,7 +101,7 @@ export class MyTangram extends CGFobject {
       tx, ty, 0, 1
     ];
     this.scene.multMatrix(diamondMat);
-    this.greenMat.apply();
+    this.scene.customMaterial.apply();
     this.diamond.display();
     this.scene.popMatrix();
 
@@ -129,12 +129,12 @@ export class MyTangram extends CGFobject {
     this.triangleSmall.display();
     this.scene.popMatrix();
 
-    // ORANGE PARALLELOGRAM - rotate -3π/8, mirror x
+    // YELLOW PARALLELOGRAM - rotate -3π/8, mirror x
     this.scene.pushMatrix();
     this.scene.translate(-2 * c + 3 * s + tx, -3 * c - 2 * s + ty, 0);
     this.scene.rotate(-3 * Math.PI / 8, 0, 0, 1);
     this.scene.scale(-1, 1, 1);
-    this.orangeMat.apply();
+    this.yellowMat.apply();
     this.parallelogram.display();
     this.scene.popMatrix();
 
