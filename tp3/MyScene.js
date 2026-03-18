@@ -178,7 +178,7 @@ export class MyScene extends CGFscene {
         this.woodMaterial.setAmbient(0.4, 0.25, 0.1, 1.0);
         this.woodMaterial.setDiffuse(0.55, 0.35, 0.15, 1.0);
         this.woodMaterial.setSpecular(0.1, 0.08, 0.05, 1.0);
-        this.woodMaterial.setShininess(5.0);
+        this.woodMaterial.setShininess(10);
 
         // Custom material
         this.customMaterialValues = {
