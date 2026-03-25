@@ -5,10 +5,12 @@ import {CGFobject} from '../lib/CGF.js';
  * @param scene - Reference to MyScene object
  */
 export class MyTriangle extends CGFobject {
-    constructor(scene) {
-        super(scene);
-        this.initBuffers();
-    }
+	constructor(scene, coords) {
+		super(scene);
+		this.initBuffers();
+		if (coords != undefined)
+			this.updateTexCoords(coords);
+	}
     
     initBuffers() {
         this.vertices = [
@@ -27,6 +29,12 @@ export class MyTriangle extends CGFobject {
             0, 0, 1,	// Normal for vertex 1
             0, 0, 1,	// Normal for vertex 2
         ];
+
+        this.texCoords = [
+            0, 0.5,	// Texture coordinate for vertex 0
+            0, 1,	// Texture coordinate for vertex 1
+            0.5, 1,	// Texture coordinate for vertex 2
+        ];
         //The defined indices (and corresponding vertices)
         //will be read in groups of three to draw triangles
         this.primitiveType = this.scene.gl.TRIANGLES;
@@ -41,5 +49,10 @@ export class MyTriangle extends CGFobject {
         this.initBuffers();
         this.initNormalVizBuffers();
     }
+
+    	updateTexCoords(coords) {
+		this.texCoords = [...coords];
+		this.updateTexCoordsGLBuffers();
+	}
 }
 
