@@ -5,11 +5,12 @@ import {CGFobject} from '../lib/CGF.js';
  * @param scene - Reference to MyScene object
  */
 export class MyTriangleBig extends CGFobject {
-    constructor(scene) {
-        super(scene);
-        this.initBuffers();
-    }
-    
+	constructor(scene, coords) {
+		super(scene);
+		this.initBuffers();
+		if (coords != undefined)
+			this.updateTexCoords(coords);
+	}
     initBuffers() {
         this.vertices = [
             -2, 0, 0,	//0
@@ -34,5 +35,10 @@ export class MyTriangleBig extends CGFobject {
 
         this.initGLBuffers();
     }
+
+        	updateTexCoords(coords) {
+		this.texCoords = [...coords];
+		this.updateTexCoordsGLBuffers();
+	}
 }
 
