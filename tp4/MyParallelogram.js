@@ -5,10 +5,12 @@ import {CGFobject} from '../lib/CGF.js';
  * @param scene - Reference to MyScene object
  */
 export class MyParallelogram extends CGFobject {
-    constructor(scene) {
-        super(scene);
-        this.initBuffers();
-    }
+	constructor(scene, coords) {
+		super(scene);
+		this.initBuffers();
+		if (coords != undefined)
+			this.updateTexCoords(coords);
+	}
     
     initBuffers() {
         this.vertices = [
@@ -32,10 +34,10 @@ export class MyParallelogram extends CGFobject {
         ];
 
         this.texCoords = [
+            0.75,0.75,
             0.25, 0.75,
             0.5, 1,
-            1,1,
-            0.75, 0.75
+            1,1
         ]
 
         //The defined indices (and corresponding vertices)
@@ -44,5 +46,10 @@ export class MyParallelogram extends CGFobject {
 
         this.initGLBuffers();
     }
+
+    	updateTexCoords(coords) {
+		this.texCoords = [...coords];
+		this.updateTexCoordsGLBuffers();
+	}
 }
 

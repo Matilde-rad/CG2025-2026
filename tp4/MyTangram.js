@@ -71,6 +71,14 @@ export class MyTangram extends CGFobject {
     this.diamondMaterial.setShininess(10.0);
     this.diamondMaterial.loadTexture('images/tangram.png');
     this.diamondMaterial.setTextureWrap('REPEAT', 'REPEAT');
+
+    this.parallelogramMaterial = new CGFappearance(scene);
+    this.parallelogramMaterial.setAmbient(0.1, 0.1, 0.1, 1);
+    this.parallelogramMaterial.setDiffuse(0.9, 0.9, 0.9, 1);
+    this.parallelogramMaterial.setSpecular(0.1, 0.1, 0.1, 1);
+    this.parallelogramMaterial.setShininess(10.0);
+    this.parallelogramMaterial.loadTexture('images/tangram.png');
+    this.parallelogramMaterial.setTextureWrap('REPEAT', 'REPEAT');
   }
 
   updateBuffers(complexity) {
@@ -142,7 +150,7 @@ export class MyTangram extends CGFobject {
     this.scene.translate(-2 * c + 3 * s + tx, -3 * c - 2 * s + ty, 0);
     this.scene.rotate(-3 * Math.PI / 8, 0, 0, 1);
     this.scene.scale(-1, 1, 1);
-    this.yellowMat.apply();
+    this.parallelogramMaterial.apply();
     this.parallelogram.display();
     this.scene.popMatrix();
 
