@@ -34,8 +34,8 @@ export class MyDiamond extends CGFobject {
 		];
 
 		this.texCoords = [
-			0, 0.5,
 			0.25, 0.75,
+			0, 0.5,
 			0.5, 0.5,
 			0.25, 0.25
 		]

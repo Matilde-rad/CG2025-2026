@@ -13,14 +13,14 @@ import { MyTriangleSmall } from './MyTriangleSmall.js';
 export class MyTangram extends CGFobject {
   constructor(scene) {
     super(scene);
-    
+
     // Initialize pieces
     this.diamond = new MyDiamond(scene);
     this.triangleSmall = new MyTriangleSmall(scene);
     this.triangleBig = new MyTriangleBig(scene);
     this.triangle = new MyTriangle(scene);
     this.parallelogram = new MyParallelogram(scene);
-    
+
     // Initialize appearances
     this.pinkMat = new CGFappearance(scene);
     this.pinkMat.setAmbient(1.0, 0.75, 0.8, 1);
@@ -63,6 +63,14 @@ export class MyTangram extends CGFobject {
     this.purpleMat.setDiffuse(0.627, 0.125, 0.941, 1);
     this.purpleMat.setSpecular(1.0, 1.0, 1.0, 1);
     this.purpleMat.setShininess(100);
+
+    this.diamondMaterial = new CGFappearance(scene);
+    this.diamondMaterial.setAmbient(0.1, 0.1, 0.1, 1);
+    this.diamondMaterial.setDiffuse(0.9, 0.9, 0.9, 1);
+    this.diamondMaterial.setSpecular(0.1, 0.1, 0.1, 1);
+    this.diamondMaterial.setShininess(10.0);
+    this.diamondMaterial.loadTexture('images/tangram.png');
+    this.diamondMaterial.setTextureWrap('REPEAT', 'REPEAT');
   }
 
   updateBuffers(complexity) {
@@ -94,6 +102,7 @@ export class MyTangram extends CGFobject {
 
     // DIAMOND with Custom material from interface (rotate π/8 via multMatrix)
     this.scene.pushMatrix();
+    this.diamondMaterial.apply();
     const diamondMat = [
       c,   s, 0, 0,
       -s,  c, 0, 0,
@@ -101,7 +110,6 @@ export class MyTangram extends CGFobject {
       tx, ty, 0, 1
     ];
     this.scene.multMatrix(diamondMat);
-    this.scene.customMaterial.apply();
     this.diamond.display();
     this.scene.popMatrix();
 

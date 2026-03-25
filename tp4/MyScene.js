@@ -1,6 +1,6 @@
 import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture } from "../lib/CGF.js";
 import { MyQuad } from "./MyQuad.js";
-import { MyDiamond } from "./MyDiamond.js";
+import { MyTangram } from "./MyTangram.js";
 
 /**
  * MyScene
@@ -28,7 +28,7 @@ export class MyScene extends CGFscene {
         //Initialize scene objects
         this.axis = new CGFaxis(this);
         this.quad = new MyQuad(this);
-        this.diamond = new MyDiamond(this);
+        this.tangram = new MyTangram(this);
 
         //------ Applied Material
         this.quadMaterial = new CGFappearance(this);
@@ -40,13 +40,6 @@ export class MyScene extends CGFscene {
         this.quadMaterial.setTextureWrap('REPEAT', 'REPEAT');
         //------
 
-        this.diamondMaterial = new CGFappearance(this);
-        this.diamondMaterial.setAmbient(0.1, 0.1, 0.1, 1);
-        this.diamondMaterial.setDiffuse(0.9, 0.9, 0.9, 1);
-        this.diamondMaterial.setSpecular(0.1, 0.1, 0.1, 1);
-        this.diamondMaterial.setShininess(10.0);
-        this.diamondMaterial.loadTexture('images/tangram.png');
-        this.diamondMaterial.setTextureWrap('REPEAT', 'REPEAT');
         //------ Textures
         this.texture1 = new CGFtexture(this, 'images/board.jpg');
         this.texture2 = new CGFtexture(this, 'images/floor.png');
@@ -57,7 +50,7 @@ export class MyScene extends CGFscene {
         //-------Objects connected to MyInterface
         this.displayAxis = true;
         this.displayQuad = false;
-        this.displayDiamond = true;
+        this.displayTangram = true;
         this.scaleFactor = 5;
         this.selectedTexture = -1;        
         this.wrapS = 0;
@@ -141,9 +134,8 @@ export class MyScene extends CGFscene {
             this.quad.display();
         }
 
-        if(this.displayDiamond){
-            this.diamondMaterial.apply();
-            this.diamond.display();
+        if(this.displayTangram){
+            this.tangram.display();
         }
       
         
