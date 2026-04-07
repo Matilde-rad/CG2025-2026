@@ -1,6 +1,7 @@
 import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture } from "../lib/CGF.js";
 import { MyQuad } from "./MyQuad.js";
 import { MyTangram } from "./MyTangram.js";
+import { MyUnitCubeQuad } from "./MyUnitCubeQuad.js";
 
 /**
  * MyScene
@@ -44,13 +45,31 @@ export class MyScene extends CGFscene {
         this.texture1 = new CGFtexture(this, 'images/board.jpg');
         this.texture2 = new CGFtexture(this, 'images/floor.png');
         this.texture3 = new CGFtexture(this, 'images/window.jpg');
-        this.texture4 = new CGFtexture(this, 'images/tangram.png')
+        this.texture4 = new CGFtexture(this, 'images/tangram.png');
+
+        // Mine textures for cube
+        this.mineTop = new CGFtexture(this, 'images/mineTop.png');
+        this.mineSide = new CGFtexture(this, 'images/mineSide.png');
+        this.mineBottom = new CGFtexture(this, 'images/mineBottom.png');
         //-------
+
+        // Create cube with mine textures
+        // Order: top (+Y), front (+Z), right (+X), back (-Z), left (-X), bottom (-Y)
+        this.cube = new MyUnitCubeQuad(
+            this,
+            this.mineTop,      // top
+            this.mineSide,     // front
+            this.mineSide,     // right
+            this.mineSide,     // back
+            this.mineSide,     // left
+            this.mineBottom    // bottom
+        );
 
         //-------Objects connected to MyInterface
         this.displayAxis = true;
         this.displayQuad = false;
         this.displayTangram = true;
+        this.displayCube = true;
         this.scaleFactor = 5;
         this.selectedTexture = -1;        
         this.wrapS = 0;
@@ -137,8 +156,10 @@ export class MyScene extends CGFscene {
         if(this.displayTangram){
             this.tangram.display();
         }
-      
-        
+
+        if(this.displayCube){
+            this.cube.display();
+        }
 
         // ---- END Primitive drawing section
     }
