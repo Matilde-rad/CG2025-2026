@@ -3,18 +3,12 @@ precision highp float;
 #endif
 
 varying vec2 vTextureCoord;
-
-uniform sampler2D uSampler;  // waterTex
-uniform sampler2D uSampler2; // waterMap
-uniform float uTime;
+uniform sampler2D uSampler;
+uniform sampler2D uSampler2;
+uniform float timeFactor;
 
 void main() {
-
-    vec2 distortion = texture2D(uSampler2, vTextureCoord + uTime * 0.02).rg * 0.05;
-
-    vec2 finalTexCoord = vTextureCoord + distortion;
-
-    vec4 color = texture2D(uSampler, finalTexCoord);
-
+    vec4 color = texture2D(uSampler, vTextureCoord+vec2(timeFactor*0.005, timeFactor*0.005));
+    vec4 filter = texture2D(uSampler2, vec2(0.0,0.1) + vTextureCoord);
     gl_FragColor = color;
 }
