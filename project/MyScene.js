@@ -1,0 +1,105 @@
+import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture, CGFobject } from '../lib/CGF.js';
+import { MySphere } from './MySphere.js';
+import { MyGround } from './MyGround.js';
+
+export class MyScene extends CGFscene {
+    constructor() { super(); }
+
+    init(application) {
+        super.init(application);
+        this.initCameras();
+        this.initLights();
+
+        this.gl.clearColor(0.53, 0.81, 0.98, 1.0);
+        this.gl.clearDepth(100.0);
+        this.gl.enable(this.gl.DEPTH_TEST);
+        this.gl.enable(this.gl.CULL_FACE);
+        this.gl.depthFunc(this.gl.LEQUAL);
+        this.enableTextures(true);
+
+        this.axis   = new CGFaxis(this);
+        this.sky    = new MySphere(this, 32, 16, true);
+        this.ground = new MyGround(this, 120, 20);
+
+        this.skyMat = new CGFappearance(this);
+        this.skyMat.setAmbient(0.5, 0.7, 1.0, 1);
+        this.skyMat.setDiffuse(0.5, 0.7, 1.0, 1);
+        this.skyMat.setSpecular(0, 0, 0, 1);
+        this.skyMat.setShininess(1);
+
+        this.displayAxis = true;
+
+        // movement basics
+        // this.setUpdatePeriod(16);
+        // this.posX = 0;
+        // this.posZ = 0;
+        // this.angle = 0;
+        // this.speed = 0;
+        // this._lastTime = null;
+        // this.keys = {};
+        // document.addEventListener('keydown', e => this.keys[e.code] = true);
+        // document.addEventListener('keyup',   e => this.keys[e.code] = false);
+    }
+
+    initCameras() {
+        this.camera = new CGFcamera(
+            0.5, 0.1, 500,
+            vec3.fromValues(20, 20, 30),
+            vec3.fromValues(0, 0, 0)
+        );
+    }
+
+    initLights() {
+        this.lights[0].setPosition(50, 80, 30, 0);
+        this.lights[0].setAmbient(0.3, 0.3, 0.3, 1);
+        this.lights[0].setDiffuse(1.0, 0.95, 0.8, 1);
+        this.lights[0].setSpecular(0.8, 0.8, 0.7, 1);
+        this.lights[0].enable();
+        this.lights[0].update();
+    }
+
+    // basic movemment code 
+    // update(t) {
+    //     if (this._lastTime === null) { this._lastTime = t; return; }
+    //     const dt = (t - this._lastTime) / 1000.0;
+    //     this._lastTime = t;
+    //     const k = this.keys;
+    //     if (k['KeyW'])      this.speed = Math.min(this.speed + 5 * dt, 8);
+    //     else if (k['KeyS']) this.speed = Math.max(this.speed - 8 * dt, 0);
+    //     else                this.speed = Math.max(this.speed - 4 * dt, 0);
+    //     if (k['KeyA'])      this.angle -= 1.5 * dt;
+    //     else if (k['KeyD']) this.angle += 1.5 * dt;
+    //     this.posX += this.speed * Math.sin(this.angle) * dt;
+    //     this.posZ += this.speed * Math.cos(this.angle) * dt;
+    // }
+
+    setDefaultAppearance() {
+        this.setAmbient(0.4, 0.4, 0.4, 1);
+        this.setDiffuse(0.6, 0.6, 0.6, 1);
+        this.setSpecular(0.1, 0.1, 0.1, 1);
+        this.setShininess(10);
+    }
+
+    display() {
+        this.gl.viewport(0, 0, this.gl.canvas.width, this.gl.canvas.height);
+        this.gl.clear(this.gl.COLOR_BUFFER_BIT | this.gl.DEPTH_BUFFER_BIT);
+        this.updateProjectionMatrix();
+        this.loadIdentity();
+        this.applyViewMatrix();
+
+        if (this.displayAxis) this.axis.display();
+        this.setDefaultAppearance();
+
+        // Sky dome
+        this.gl.disable(this.gl.CULL_FACE);
+        this.pushMatrix();
+        this.scale(300, 300, 300);
+        this.skyMat.apply();
+        this.sky.display();
+        this.popMatrix();
+        this.gl.enable(this.gl.CULL_FACE);
+
+        // Ground
+        this.ground.display();
+    }
+}
