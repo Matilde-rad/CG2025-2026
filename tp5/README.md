@@ -26,3 +26,15 @@
 - Applied L to all RGB components while preserving the alpha value.
 
 ![Screenshot 2](screenshots/cg-t06g04-tp5-2.png)
+
+## Part 2 - Shaders on the Plane: Water Effect
+
+- Created two new shaders, `water.vert` and `water.frag`, based on `texture2.vert` and `texture2.frag`.
+- Added them to the `tp5/shaders/` folder and made them available in the interface.
+- Selected the Plane object in the scene using the checkbox in the interface.
+- Replaced in-scene textures with `waterTex.jpg` and `waterMap.jpg`.
+- Verified that the water texture displays with dark red spots using the new shaders.
+- Modified the vertex shader to use `waterMap.jpg` as a heightmap, shifting each vertex according to one of the texture's color components.
+- Animated the plane by varying the association of texture coordinates to vertices and fragments over time, creating a water-like effect similar to the provided example video.
+
+![Screenshot 3](screenshots/cg-t06g04-tp5-3.png)
