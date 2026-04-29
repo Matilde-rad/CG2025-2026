@@ -1,6 +1,7 @@
 import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture, CGFobject } from '../lib/CGF.js';
 import { MySphere } from './MySphere.js';
 import { MyGround } from './MyGround.js';
+import { MyCloud } from './MyCloud.js';
 
 export class MyScene extends CGFscene {
     constructor() { super(); }
@@ -21,6 +22,18 @@ export class MyScene extends CGFscene {
         this.sky    = new MySphere(this, 32, 16, true);
         this.ground = new MyGround(this, 120, 20);
 
+        // Cloud parameters (like iterations in example6)
+        this.numClouds = 5;
+        this.cloudIterations = 2;
+
+        // Button to regenerate clouds (like example6)
+        this.regenerateClouds = function() {
+            this.initClouds();
+        };
+
+        // Create several procedural clouds at different positions
+        this.initClouds();
+
         this.skyMat = new CGFappearance(this);
         this.skyMat.setAmbient(0.5, 0.7, 1.0, 1);
         this.skyMat.setDiffuse(0.5, 0.7, 1.0, 1);
@@ -28,6 +41,7 @@ export class MyScene extends CGFscene {
         this.skyMat.setShininess(1);
 
         this.displayAxis = true;
+        this.displayClouds = true;
 
         // movement basics
         // this.setUpdatePeriod(16);
@@ -39,6 +53,23 @@ export class MyScene extends CGFscene {
         // this.keys = {};
         // document.addEventListener('keydown', e => this.keys[e.code] = true);
         // document.addEventListener('keyup',   e => this.keys[e.code] = false);
+    }
+
+    initClouds() {
+        this.clouds = [];
+        for (let i = 0; i < this.numClouds; i++) {
+            // Random position in the sky
+            const x = (Math.random() - 0.5) * 100;
+            const y = 35 + Math.random() * 20;
+            const z = (Math.random() - 0.5) * 100;
+            const scale = 2 + Math.random() * 2.5;
+
+            this.clouds.push({
+                cloud: new MyCloud(this, this.cloudIterations),
+                pos: [x, y, z],
+                scale: scale
+            });
+        }
     }
 
     initCameras() {
@@ -101,5 +132,16 @@ export class MyScene extends CGFscene {
 
         // Ground
         this.ground.display();
+
+        // Clouds in the sky
+        if (this.displayClouds) {
+            for (let cloudData of this.clouds) {
+                this.pushMatrix();
+                this.translate(cloudData.pos[0], cloudData.pos[1], cloudData.pos[2]);
+                this.scale(cloudData.scale, cloudData.scale, cloudData.scale);
+                cloudData.cloud.display();
+                this.popMatrix();
+            }
+        }
     }
 }
