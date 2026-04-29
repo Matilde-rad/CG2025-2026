@@ -1,4 +1,4 @@
-import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture, CGFobject } from '../lib/CGF.js';
+import { CGFscene, CGFcamera, CGFaxis, CGFappearance } from '../lib/CGF.js';
 import { MySphere } from './MySphere.js';
 import { MyGround } from './MyGround.js';
 import { MyCloud } from './MyCloud.js';
@@ -20,18 +20,15 @@ export class MyScene extends CGFscene {
 
         this.axis   = new CGFaxis(this);
         this.sky    = new MySphere(this, 32, 16, true, true);
-        this.ground = new MyGround(this, 120, 20);
+        this.ground = new MyGround(this, 200, 200);
 
-        // Cloud parameters (like iterations in example6)
         this.numClouds = 5;
         this.cloudIterations = 2;
 
-        // Button to regenerate clouds (like example6)
         this.regenerateClouds = function() {
             this.initClouds();
         };
 
-        // Create several procedural clouds at different positions
         this.initClouds();
 
         this.skyMat = new CGFappearance(this);
@@ -53,12 +50,13 @@ export class MyScene extends CGFscene {
         // this.keys = {};
         // document.addEventListener('keydown', e => this.keys[e.code] = true);
         // document.addEventListener('keyup',   e => this.keys[e.code] = false);
+
     }
 
     initClouds() {
         this.clouds = [];
+
         for (let i = 0; i < this.numClouds; i++) {
-            // Random position in the sky
             const x = (Math.random() - 0.5) * 100;
             const y = 35 + Math.random() * 20;
             const z = (Math.random() - 0.5) * 100;
@@ -104,6 +102,7 @@ export class MyScene extends CGFscene {
     //     this.posZ += this.speed * Math.cos(this.angle) * dt;
     // }
 
+
     setDefaultAppearance() {
         this.setAmbient(0.4, 0.4, 0.4, 1);
         this.setDiffuse(0.6, 0.6, 0.6, 1);
@@ -119,25 +118,22 @@ export class MyScene extends CGFscene {
         this.applyViewMatrix();
 
         if (this.displayAxis) this.axis.display();
+
         this.setDefaultAppearance();
 
-        // Sky dome
-        //this.gl.disable(this.gl.CULL_FACE);
+        // Sky
         this.pushMatrix();
         this.scale(100, 100, 100);
         this.skyMat.apply();
         this.sky.display();
         this.popMatrix();
-        this.gl.enable(this.gl.CULL_FACE);
 
-        // Ground
         this.ground.display();
 
-        // Clouds in the sky
         if (this.displayClouds) {
             for (let cloudData of this.clouds) {
                 this.pushMatrix();
-                this.translate(cloudData.pos[0], cloudData.pos[1], cloudData.pos[2]);
+                this.translate(...cloudData.pos);
                 this.scale(cloudData.scale, cloudData.scale, cloudData.scale);
                 cloudData.cloud.display();
                 this.popMatrix();
