@@ -10,15 +10,15 @@ export class MyScene extends CGFscene {
         this.initCameras();
         this.initLights();
 
-        this.gl.clearColor(0.53, 0.81, 0.98, 1.0);
-        this.gl.clearDepth(100.0);
+        this.gl.clearColor(0, 0, 0, 1.0);
+        this.gl.clearDepth(200.0);
         this.gl.enable(this.gl.DEPTH_TEST);
         this.gl.enable(this.gl.CULL_FACE);
         this.gl.depthFunc(this.gl.LEQUAL);
         this.enableTextures(true);
 
         this.axis   = new CGFaxis(this);
-        this.sky    = new MySphere(this, 32, 16, true);
+        this.sky    = new MySphere(this, 32, 16, true, true);
         this.ground = new MyGround(this, 120, 20);
 
         this.skyMat = new CGFappearance(this);
@@ -91,9 +91,9 @@ export class MyScene extends CGFscene {
         this.setDefaultAppearance();
 
         // Sky dome
-        this.gl.disable(this.gl.CULL_FACE);
+        //this.gl.disable(this.gl.CULL_FACE);
         this.pushMatrix();
-        this.scale(300, 300, 300);
+        this.scale(100, 100, 100);
         this.skyMat.apply();
         this.sky.display();
         this.popMatrix();

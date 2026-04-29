@@ -1,16 +1,19 @@
 import { CGFobject } from '../lib/CGF.js';
 
 export class MySphere extends CGFobject {
-    constructor(scene, slices, stacks, inverted = false) {
+    constructor(scene, slices, stacks, inverted = false, half = false) {
         super(scene);
-        this.slices = slices; this.stacks = stacks; this.inv = inverted ? -1 : 1;
+        this.slices = slices; this.stacks = stacks;
+        this.inv = inverted ? -1 : 1;
+        this.half = half;
         this.initBuffers();
     }
     initBuffers() {
         this.vertices = []; this.indices = []; this.normals = []; this.texCoords = [];
         const cols = this.slices + 1;
+        const phiMax = this.half ? Math.PI / 2 : Math.PI;
         for (let st = 0; st <= this.stacks; st++) {
-            const phi = Math.PI * st / this.stacks;
+            const phi = phiMax * st / this.stacks;
             for (let sl = 0; sl <= this.slices; sl++) {
                 const theta = 2 * Math.PI * sl / this.slices;
                 const x = Math.sin(phi) * Math.cos(theta);
