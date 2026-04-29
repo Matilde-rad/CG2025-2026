@@ -20,7 +20,7 @@ export class MyScene extends CGFscene {
 
         this.axis   = new CGFaxis(this);
         this.sky    = new MySphere(this, 32, 16, true, true);
-        this.ground = new MyGround(this, 200, 200);
+        this.ground = new MyGround(this, 200, 100);
 
         this.numClouds = 5;
         this.cloudIterations = 2;
@@ -77,7 +77,7 @@ export class MyScene extends CGFscene {
 
     initCameras() {
         this.camera = new CGFcamera(
-            0.5, 0.1, 500,
+            0.5, 0.1, 1500,
             vec3.fromValues(20, 20, 30),
             vec3.fromValues(0, 0, 0)
         );

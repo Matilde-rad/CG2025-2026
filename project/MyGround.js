@@ -1,14 +1,15 @@
 import { CGFobject, CGFappearance, CGFtexture, CGFshader } from '../lib/CGF.js';
 
 export class MyGround extends CGFobject {
-    constructor(scene, size, divs) {
+    constructor(scene, size, divs, tileFactor = 20) {
         super(scene);
 
         this.size = size;
         this.divs = divs;
+        this.tileFactor = tileFactor;
         this.initBuffers();
         this.shader = new CGFshader(scene.gl, "shaders/terrain.vert", "shaders/terrain.frag");
-        this.texture = new CGFtexture(scene, 'textures/terrain.png');
+        this.texture = new CGFtexture(scene, 'textures/18_flowery meadow texture-seamless.jpg');
         this.heightMap = new CGFtexture(scene, 'textures/terrainMap.jpg');
     }
 
@@ -51,9 +52,12 @@ export class MyGround extends CGFobject {
     display() {
         this.scene.setActiveShader(this.shader);
         this.texture.bind(0);
-        this.shader.setUniformsValues({ uSampler: 0 });
         this.heightMap.bind(1);
-        this.shader.setUniformsValues({ heightMap: 1 });
+        this.shader.setUniformsValues({
+            uSampler: 0,
+            heightMap: 1,
+            uTileFactor: this.tileFactor
+        });
         super.display();
         this.scene.setActiveShader(this.scene.defaultShader);
     }
