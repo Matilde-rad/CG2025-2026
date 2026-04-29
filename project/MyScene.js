@@ -1,4 +1,4 @@
-import { CGFscene, CGFcamera, CGFaxis, CGFappearance } from '../lib/CGF.js';
+import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture, CGFobject, CGFshader } from '../lib/CGF.js';
 import { MySphere } from './MySphere.js';
 import { MyGround } from './MyGround.js';
 import { MyCloud } from './MyCloud.js';
@@ -32,10 +32,15 @@ export class MyScene extends CGFscene {
         this.initClouds();
 
         this.skyMat = new CGFappearance(this);
-        this.skyMat.setAmbient(0.5, 0.7, 1.0, 1);
-        this.skyMat.setDiffuse(0.5, 0.7, 1.0, 1);
+        this.skyMat.setAmbient(0, 0, 0, 1);
+        this.skyMat.setDiffuse(0, 0, 0, 1);
         this.skyMat.setSpecular(0, 0, 0, 1);
+        this.skyMat.setEmission(1, 1, 1, 1);
         this.skyMat.setShininess(1);
+        this.skyMat.loadTexture('textures/sky.jpeg');
+        this.skyMat.setTextureWrap('REPEAT', 'CLAMP_TO_EDGE');
+
+        this.skyShader = new CGFshader(this.gl, 'shaders/sky.vert', 'shaders/sky.frag');
 
         this.displayAxis = true;
         this.displayClouds = true;
@@ -121,12 +126,14 @@ export class MyScene extends CGFscene {
 
         this.setDefaultAppearance();
 
-        // Sky
+        // Sky dome
+        this.setActiveShader(this.skyShader);
         this.pushMatrix();
         this.scale(100, 100, 100);
         this.skyMat.apply();
         this.sky.display();
         this.popMatrix();
+        this.setActiveShader(this.defaultShader);
 
         this.ground.display();
 
