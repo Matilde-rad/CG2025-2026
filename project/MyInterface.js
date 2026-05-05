@@ -7,7 +7,6 @@ export class MyInterface extends CGFinterface {
         super.init(application);
         this.gui = new dat.GUI();
         this.gui.add(this.scene, 'displayAxis').name('Display Axis');
-        this.gui.add(this.scene, 'displayClouds').name('Display Clouds');
         return true;
     }
 }

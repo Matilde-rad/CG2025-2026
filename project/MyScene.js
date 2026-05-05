@@ -21,6 +21,7 @@ export class MyScene extends CGFscene {
         this.axis   = new CGFaxis(this);
         this.sky    = new MySphere(this, 32, 16, true, true);
         this.ground = new MyGround(this, 120, 20);
+        this.sun   = new MySphere(this, 16, 16);
 
         // Cloud parameters (like iterations in example6)
         this.numClouds = 5;
@@ -40,11 +41,20 @@ export class MyScene extends CGFscene {
         this.skyMat.setSpecular(0, 0, 0, 1);
         this.skyMat.setShininess(1);
 
+        this.sunMat = new CGFappearance(this);
+        this.sunMat.setAmbient(1.0, 0.9, 0.3, 1);
+        this.sunMat.setDiffuse(1.0, 0.9, 0.3, 1);
+        this.sunMat.setSpecular(1.0, 1.0, 0.8, 1);
+        this.sunMat.setEmission(1.0, 0.9, 0.3, 1);
+        this.sunMat.setShininess(100);
+
         this.displayAxis = true;
-        this.displayClouds = true;
+
+        // Cloud drift animation
+        this.setUpdatePeriod(16);
+        this.cloudDriftAngle = 0;
 
         // movement basics
-        // this.setUpdatePeriod(16);
         // this.posX = 0;
         // this.posZ = 0;
         // this.angle = 0;
@@ -55,17 +65,25 @@ export class MyScene extends CGFscene {
         // document.addEventListener('keyup',   e => this.keys[e.code] = false);
     }
 
+    update(t) {
+        this.cloudDriftAngle += 0.0002; // Very slow rotation
+
+    }
+
     initClouds() {
         this.clouds = [];
         for (let i = 0; i < this.numClouds; i++) {
             // Random position in the sky
             const x = (Math.random() - 0.5) * 100;
-            const y = 35 + Math.random() * 20;
+            const y = 50 + Math.random() * 25;
             const z = (Math.random() - 0.5) * 100;
             const scale = 2 + Math.random() * 2.5;
 
+            // Random iterations for variety (1-3)
+            const iterations = 1 + Math.floor(Math.random() * 3);
+
             this.clouds.push({
-                cloud: new MyCloud(this, this.cloudIterations),
+                cloud: new MyCloud(this, iterations),
                 pos: [x, y, z],
                 scale: scale
             });
@@ -130,18 +148,30 @@ export class MyScene extends CGFscene {
         this.popMatrix();
         this.gl.enable(this.gl.CULL_FACE);
 
+        // Sun
+        this.pushMatrix();
+        this.translate(50, 70, 30);
+        this.scale(5, 5, 5);
+        this.sunMat.apply();
+        this.sun.display();
+        this.popMatrix();
+
         // Ground
         this.ground.display();
 
-        // Clouds in the sky
-        if (this.displayClouds) {
-            for (let cloudData of this.clouds) {
-                this.pushMatrix();
-                this.translate(cloudData.pos[0], cloudData.pos[1], cloudData.pos[2]);
-                this.scale(cloudData.scale, cloudData.scale, cloudData.scale);
-                cloudData.cloud.display();
-                this.popMatrix();
-            }
+        // Clouds in the sky (with slow drift animation)
+        this.pushMatrix();
+        this.rotate(this.cloudDriftAngle, 0, 1, 0); // Slow rotation around Y axis
+
+        for (let cloudData of this.clouds) {
+            this.pushMatrix();
+            this.translate(cloudData.pos[0], cloudData.pos[1], cloudData.pos[2]);
+            this.scale(cloudData.scale, cloudData.scale, cloudData.scale);
+            cloudData.cloud.display();
+            this.popMatrix();
         }
+
+        this.popMatrix();
+        
     }
 }
