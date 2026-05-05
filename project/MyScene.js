@@ -1,4 +1,4 @@
-import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture, CGFobject } from '../lib/CGF.js';
+import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture, CGFobject, CGFshader } from '../lib/CGF.js';
 import { MySphere } from './MySphere.js';
 import { MyGround } from './MyGround.js';
 import { MyCloud } from './MyCloud.js';
@@ -20,25 +20,23 @@ export class MyScene extends CGFscene {
 
         this.axis   = new CGFaxis(this);
         this.sky    = new MySphere(this, 32, 16, true, true);
-        this.ground = new MyGround(this, 120, 20);
+        this.ground = new MyGround(this, 200, 100);
         this.sun   = new MySphere(this, 16, 16);
 
-        // Cloud parameters (like iterations in example6)
         this.numClouds = 5;
         this.cloudIterations = 2;
 
-        // Button to regenerate clouds (like example6)
         this.regenerateClouds = function() {
             this.initClouds();
         };
 
-        // Create several procedural clouds at different positions
         this.initClouds();
 
         this.skyMat = new CGFappearance(this);
-        this.skyMat.setAmbient(0.5, 0.7, 1.0, 1);
-        this.skyMat.setDiffuse(0.5, 0.7, 1.0, 1);
+        this.skyMat.setAmbient(0, 0, 0, 1);
+        this.skyMat.setDiffuse(0, 0, 0, 1);
         this.skyMat.setSpecular(0, 0, 0, 1);
+        this.skyMat.setEmission(1, 1, 1, 1);
         this.skyMat.setShininess(1);
 
         this.sunMat = new CGFappearance(this);
@@ -47,6 +45,11 @@ export class MyScene extends CGFscene {
         this.sunMat.setSpecular(1.0, 1.0, 0.8, 1);
         this.sunMat.setEmission(1.0, 0.9, 0.3, 1);
         this.sunMat.setShininess(100);
+
+        this.skyMat.loadTexture('textures/sky.jpeg');
+        this.skyMat.setTextureWrap('REPEAT', 'CLAMP_TO_EDGE');
+
+        this.skyShader = new CGFshader(this.gl, 'shaders/sky.vert', 'shaders/sky.frag');
 
         this.displayAxis = true;
 
@@ -63,17 +66,13 @@ export class MyScene extends CGFscene {
         // this.keys = {};
         // document.addEventListener('keydown', e => this.keys[e.code] = true);
         // document.addEventListener('keyup',   e => this.keys[e.code] = false);
-    }
-
-    update(t) {
-        this.cloudDriftAngle += 0.0002; // Very slow rotation
 
     }
 
     initClouds() {
         this.clouds = [];
+
         for (let i = 0; i < this.numClouds; i++) {
-            // Random position in the sky
             const x = (Math.random() - 0.5) * 100;
             const y = 50 + Math.random() * 25;
             const z = (Math.random() - 0.5) * 100;
@@ -92,7 +91,7 @@ export class MyScene extends CGFscene {
 
     initCameras() {
         this.camera = new CGFcamera(
-            0.5, 0.1, 500,
+            0.5, 0.1, 1500,
             vec3.fromValues(20, 20, 30),
             vec3.fromValues(0, 0, 0)
         );
@@ -105,6 +104,10 @@ export class MyScene extends CGFscene {
         this.lights[0].setSpecular(0.8, 0.8, 0.7, 1);
         this.lights[0].enable();
         this.lights[0].update();
+    }
+
+    update(t) {
+        this.cloudDriftAngle += 0.0002;
     }
 
     // basic movemment code 
@@ -122,6 +125,7 @@ export class MyScene extends CGFscene {
     //     this.posZ += this.speed * Math.cos(this.angle) * dt;
     // }
 
+
     setDefaultAppearance() {
         this.setAmbient(0.4, 0.4, 0.4, 1);
         this.setDiffuse(0.6, 0.6, 0.6, 1);
@@ -137,16 +141,17 @@ export class MyScene extends CGFscene {
         this.applyViewMatrix();
 
         if (this.displayAxis) this.axis.display();
+
         this.setDefaultAppearance();
 
         // Sky dome
-        //this.gl.disable(this.gl.CULL_FACE);
+        this.setActiveShader(this.skyShader);
         this.pushMatrix();
         this.scale(100, 100, 100);
         this.skyMat.apply();
         this.sky.display();
         this.popMatrix();
-        this.gl.enable(this.gl.CULL_FACE);
+        this.setActiveShader(this.defaultShader);
 
         // Sun
         this.pushMatrix();
@@ -156,12 +161,11 @@ export class MyScene extends CGFscene {
         this.sun.display();
         this.popMatrix();
 
-        // Ground
         this.ground.display();
 
-        // Clouds in the sky (with slow drift animation)
+        // Clouds with drift animation
         this.pushMatrix();
-        this.rotate(this.cloudDriftAngle, 0, 1, 0); // Slow rotation around Y axis
+        this.rotate(this.cloudDriftAngle, 0, 1, 0);
 
         for (let cloudData of this.clouds) {
             this.pushMatrix();
