@@ -14,7 +14,7 @@ void main() {
 
     float height = texture2D(heightMap, vTextureCoord).r;
 
-    float scale = 15.0;
+    float scale = 7.0;
 
     vec3 pos = aVertexPosition;
     pos.y += height * scale;

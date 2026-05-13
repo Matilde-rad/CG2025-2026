@@ -2,6 +2,7 @@ import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture, CGFobject, CGF
 import { MySphere } from './MySphere.js';
 import { MyGround } from './MyGround.js';
 import { MyCloud } from './MyCloud.js';
+import { MyFlower } from './MyFlower.js';
 
 export class MyScene extends CGFscene {
     constructor() { super(); }
@@ -22,6 +23,7 @@ export class MyScene extends CGFscene {
         this.sky    = new MySphere(this, 32, 16, true, true);
         this.ground = new MyGround(this, 200, 100);
         this.sun   = new MySphere(this, 16, 16);
+        this.flower = new MyFlower(this, 6);
 
         this.numClouds = 5;
         this.cloudIterations = 2;
@@ -40,10 +42,10 @@ export class MyScene extends CGFscene {
         this.skyMat.setShininess(1);
 
         this.sunMat = new CGFappearance(this);
-        this.sunMat.setAmbient(1.0, 0.9, 0.3, 1);
-        this.sunMat.setDiffuse(1.0, 0.9, 0.3, 1);
-        this.sunMat.setSpecular(1.0, 1.0, 0.8, 1);
-        this.sunMat.setEmission(1.0, 0.9, 0.3, 1);
+        this.sunMat.setAmbient(1.0, 0.95, 0.5, 1);
+        this.sunMat.setDiffuse(1.0, 0.98, 0.5, 1);
+        this.sunMat.setSpecular(1.0, 1.0, 0.9, 1);
+        this.sunMat.setEmission(1.0, 0.98, 0.6, 1);
         this.sunMat.setShininess(100);
 
         this.skyMat.loadTexture('textures/sky.jpeg');
@@ -162,6 +164,12 @@ export class MyScene extends CGFscene {
         this.popMatrix();
 
         this.ground.display();
+
+        // Flower
+        this.pushMatrix();
+        this.translate(0, 7, 0);
+        this.flower.display();
+        this.popMatrix();
 
         // Clouds with drift animation
         this.pushMatrix();
