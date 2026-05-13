@@ -15,6 +15,21 @@ export class MyFlower extends CGFobject {
         this.petal = new MyPetal(scene);
         this.center = new MySphere(scene, 8, 8);
 
+        // Random color selection for petals
+        const possibleColors = [
+            [1.0, 0.8, 0.9],  // Pink
+            [1.0, 0.4, 0.4],  // Red
+            [0.9, 0.7, 1.0],  // Purple
+            [1.0, 0.9, 0.4],  // Yellow
+            [1.0, 0.6, 0.2],  // Orange
+            [0.9, 0.9, 1.0],  // White/Light blue
+            [0.4, 0.6, 1.0]   // Blue
+        ];
+        const randomColor = possibleColors[Math.floor(Math.random() * possibleColors.length)];
+
+        // Random height (between 1.5 and 3.0)
+        this.stemHeight = 1.5 + Math.random() * 1.5;
+
         // Stem appearance (green/brown)
         this.stemAppearance = new CGFappearance(scene);
         this.stemAppearance.setAmbient(0.2, 0.5, 0.2, 1.0);
@@ -22,10 +37,10 @@ export class MyFlower extends CGFobject {
         this.stemAppearance.setSpecular(0.1, 0.1, 0.1, 1.0);
         this.stemAppearance.setShininess(10);
 
-        // Petal appearance (colorful)
+        // Petal appearance (random color)
         this.petalAppearance = new CGFappearance(scene);
-        this.petalAppearance.setAmbient(0.9, 0.7, 0.8, 1.0);
-        this.petalAppearance.setDiffuse(1.0, 0.8, 0.9, 1.0);
+        this.petalAppearance.setAmbient(randomColor[0] * 0.9, randomColor[1] * 0.9, randomColor[2] * 0.9, 1.0);
+        this.petalAppearance.setDiffuse(randomColor[0], randomColor[1], randomColor[2], 1.0);
         this.petalAppearance.setSpecular(0.3, 0.3, 0.3, 1.0);
         this.petalAppearance.setShininess(20);
 
@@ -41,13 +56,13 @@ export class MyFlower extends CGFobject {
         // Draw stem
         this.scene.pushMatrix();
         this.stemAppearance.apply();
-        this.scene.scale(1, 2, 1);
+        this.scene.scale(1, this.stemHeight, 1);
         this.stem.display();
         this.scene.popMatrix();
 
         // Draw petals in a circle
         this.scene.pushMatrix();
-        this.scene.translate(0, 2, 0);
+        this.scene.translate(0, this.stemHeight, 0);
 
         for (let i = 0; i < this.numPetals; i++) {
             const angle = (2 * Math.PI * i) / this.numPetals;
