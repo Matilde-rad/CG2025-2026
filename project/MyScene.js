@@ -21,8 +21,9 @@ export class MyScene extends CGFscene {
 
         this.axis   = new CGFaxis(this);
         this.sky    = new MySphere(this, 32, 16, true, true);
-        this.ground = new MyGround(this, 200, 100);
+        this.ground = new MyGround(this, 200, 50);  // Reduced from 100 to 50 divisions
         this.sun   = new MySphere(this, 16, 16);
+        this.player = new MySphere(this, 16, 16);
         this.flower = new MyFlower(this, 6);
 
         this.numClouds = 5;
@@ -48,6 +49,12 @@ export class MyScene extends CGFscene {
         this.sunMat.setEmission(1.0, 0.98, 0.6, 1);
         this.sunMat.setShininess(100);
 
+        this.playerMat = new CGFappearance(this);
+        this.playerMat.setAmbient(0.3, 0.5, 0.9, 1);
+        this.playerMat.setDiffuse(0.4, 0.6, 1.0, 1);
+        this.playerMat.setSpecular(0.8, 0.8, 0.9, 1);
+        this.playerMat.setShininess(50);
+
         this.skyMat.loadTexture('textures/sky.jpeg');
         this.skyMat.setTextureWrap('REPEAT', 'CLAMP_TO_EDGE');
 
@@ -60,14 +67,14 @@ export class MyScene extends CGFscene {
         this.cloudDriftAngle = 0;
 
         // movement basics
-        // this.posX = 0;
-        // this.posZ = 0;
-        // this.angle = 0;
-        // this.speed = 0;
-        // this._lastTime = null;
-        // this.keys = {};
-        // document.addEventListener('keydown', e => this.keys[e.code] = true);
-        // document.addEventListener('keyup',   e => this.keys[e.code] = false);
+        this.posX = 0;
+        this.posZ = 0;
+        this.angle = 0;
+        this.speed = 0;
+        this._lastTime = null;
+        this.keys = {};
+        document.addEventListener('keydown', e => this.keys[e.code] = true);
+        document.addEventListener('keyup',   e => this.keys[e.code] = false);
 
     }
 
@@ -110,23 +117,18 @@ export class MyScene extends CGFscene {
 
     update(t) {
         this.cloudDriftAngle += 0.0002;
+        if (this._lastTime === null) { this._lastTime = t; return; }
+        const dt = (t - this._lastTime) / 1000.0;
+        this._lastTime = t;
+        const k = this.keys;
+        if (k['KeyW'])      this.speed = Math.min(this.speed + 5 * dt, 8);
+        else if (k['KeyS']) this.speed = Math.max(this.speed - 8 * dt, 0);
+        else                this.speed = Math.max(this.speed - 4 * dt, 0);
+        if (k['KeyA'])      this.angle -= 1.5 * dt;
+        else if (k['KeyD']) this.angle += 1.5 * dt;
+        this.posX += this.speed * Math.sin(this.angle) * dt;
+        this.posZ += this.speed * Math.cos(this.angle) * dt;
     }
-
-    // basic movemment code 
-    // update(t) {
-    //     if (this._lastTime === null) { this._lastTime = t; return; }
-    //     const dt = (t - this._lastTime) / 1000.0;
-    //     this._lastTime = t;
-    //     const k = this.keys;
-    //     if (k['KeyW'])      this.speed = Math.min(this.speed + 5 * dt, 8);
-    //     else if (k['KeyS']) this.speed = Math.max(this.speed - 8 * dt, 0);
-    //     else                this.speed = Math.max(this.speed - 4 * dt, 0);
-    //     if (k['KeyA'])      this.angle -= 1.5 * dt;
-    //     else if (k['KeyD']) this.angle += 1.5 * dt;
-    //     this.posX += this.speed * Math.sin(this.angle) * dt;
-    //     this.posZ += this.speed * Math.cos(this.angle) * dt;
-    // }
-
 
     setDefaultAppearance() {
         this.setAmbient(0.4, 0.4, 0.4, 1);
@@ -165,9 +167,18 @@ export class MyScene extends CGFscene {
 
         this.ground.display();
 
+        // Player
+        this.pushMatrix();
+        const terrainHeight = this.ground.getHeightAt(this.posX, this.posZ);
+        this.translate(this.posX, terrainHeight + 1, this.posZ);
+        this.rotate(this.angle, 0, 1, 0);
+        this.playerMat.apply();
+        this.player.display();
+        this.popMatrix();
+
         // Flower
         this.pushMatrix();
-        this.translate(0, 7, 0);
+        this.translate(0, this.ground.getHeightAt(0,0), 0);
         this.flower.display();
         this.popMatrix();
 
