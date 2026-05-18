@@ -3,6 +3,7 @@ import { Terrain } from './scene/Terrain.js';
 import { Environment } from './scene/Environment.js';
 import { Flower } from './entities/Flower.js';
 import { Wagon } from './entities/Wagon.js';
+import { InputState } from './controls/InputState.js';
 
 export class MyScene extends CGFscene {
     constructor() { super(); }
@@ -29,16 +30,14 @@ export class MyScene extends CGFscene {
 
         this.setUpdatePeriod(16);
 
+        this.input = new InputState();
+
         // movement basics
         this.posX = 0;
         this.posZ = 0;
         this.angle = 0;
         this.speed = 0;
         this._lastTime = null;
-        this.keys = {};
-        document.addEventListener('keydown', e => this.keys[e.code] = true);
-        document.addEventListener('keyup',   e => this.keys[e.code] = false);
-
     }
 
     initCameras() {
@@ -63,12 +62,12 @@ export class MyScene extends CGFscene {
         const dt = (t - this._lastTime) / 1000.0;
         this._lastTime = t;
         this.environment.update(t, dt);
-        const k = this.keys;
-        if (k['KeyW'])      this.speed = Math.min(this.speed + 5 * dt, 8);
-        else if (k['KeyS']) this.speed = Math.max(this.speed - 8 * dt, 0);
-        else                this.speed = Math.max(this.speed - 4 * dt, 0);
-        if (k['KeyA'])      this.angle -= 1.5 * dt;
-        else if (k['KeyD']) this.angle += 1.5 * dt;
+        const input = this.input;
+        if (input.isDown('KeyW'))      this.speed = Math.min(this.speed + 5 * dt, 8);
+        else if (input.isDown('KeyS')) this.speed = Math.max(this.speed - 8 * dt, 0);
+        else                           this.speed = Math.max(this.speed - 4 * dt, 0);
+        if (input.isDown('KeyA'))      this.angle -= 1.5 * dt;
+        else if (input.isDown('KeyD')) this.angle += 1.5 * dt;
         this.posX += this.speed * Math.sin(this.angle) * dt;
         this.posZ += this.speed * Math.cos(this.angle) * dt;
     }
