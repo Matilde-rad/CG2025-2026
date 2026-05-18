@@ -7,6 +7,7 @@ import { Environment } from './scene/Environment.js';
 import { FlowerView } from './render/views/FlowerView.js';
 import { WagonView } from './render/views/WagonView.js';
 import { InputState } from './controls/InputState.js';
+import { InputSystem } from './systems/InputSystem.js';
 import { WagonKinematics } from './systems/WagonKinematics.js';
 
 export class MyScene extends CGFscene {
@@ -36,7 +37,11 @@ export class MyScene extends CGFscene {
         this.setUpdatePeriod(16);
 
         this.input = new InputState();
-        this.kinematics = new WagonKinematics();
+        this.systems = [
+            new InputSystem(CONFIG),
+            new WagonKinematics(CONFIG),
+        ];
+        this._events = [];
         this._lastTime = null;
     }
 
@@ -63,19 +68,10 @@ export class MyScene extends CGFscene {
         this._lastTime = t;
         this.environment.update(t, dt);
 
-        const k = this.kinematics;
-        if (this.input.isDown('KeyW'))      k.accelerate(dt);
-        else if (this.input.isDown('KeyS')) k.brake(dt);
-        else                                k.decay(dt);
-        if (this.input.isDown('KeyA'))      k.steer(dt, -1);
-        else if (this.input.isDown('KeyD')) k.steer(dt, 1);
-        k.integrate(dt);
-
-        const w = this.world.wagon;
-        w.position.x = k.position.x;
-        w.position.y = this.world.terrain.heightAt(k.position.x, k.position.z) + CONFIG.wagon.bodyHeightOffset;
-        w.position.z = k.position.z;
-        w.headingRad = k.headingRad;
+        this._events.length = 0;
+        for (const sys of this.systems) {
+            sys.tick(this.world, dt, this.input, this._events);
+        }
     }
 
     setDefaultAppearance() {

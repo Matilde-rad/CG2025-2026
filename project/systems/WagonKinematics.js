@@ -1,36 +1,26 @@
-const CONFIG = {
-    maxSpeed: 8,
-    accelRate: 5,
-    brakeRate: 8,
-    decayRate: 4,
-    steerRate: 1.5,
-};
+import { clamp } from '../world/vec.js';
 
 export class WagonKinematics {
-    constructor() {
-        this.position = { x: 0, y: 0, z: 0 };
-        this.headingRad = 0;
-        this.speed = 0;
+    constructor(config) {
+        this.cfg = config.wagon;
     }
 
-    accelerate(dt) {
-        this.speed = Math.min(this.speed + CONFIG.accelRate * dt, CONFIG.maxSpeed);
-    }
+    tick(world, dt, input, events) {
+        const w = world.wagon;
+        const cfg = this.cfg;
 
-    brake(dt) {
-        this.speed = Math.max(this.speed - CONFIG.brakeRate * dt, 0);
-    }
+        w.speed += w.throttle * cfg.acceleration * dt;
+        w.speed *= Math.pow(cfg.drag, dt);
+        w.speed  = clamp(w.speed, -cfg.maxReverse, cfg.maxForward);
 
-    decay(dt) {
-        this.speed = Math.max(this.speed - CONFIG.decayRate * dt, 0);
-    }
+        w.headingRad += w.steerInput * cfg.steerRate * dt;
 
-    steer(dt, direction) {
-        this.headingRad += direction * CONFIG.steerRate * dt;
-    }
+        const dx = Math.sin(w.headingRad) * w.speed * dt;
+        const dz = Math.cos(w.headingRad) * w.speed * dt;
+        w.position.x += dx;
+        w.position.z += dz;
+        w.position.y = world.terrain.heightAt(w.position.x, w.position.z) + cfg.bodyHeightOffset;
 
-    integrate(dt) {
-        this.position.x += this.speed * Math.sin(this.headingRad) * dt;
-        this.position.z += this.speed * Math.cos(this.headingRad) * dt;
+        w.distanceTravelled += Math.abs(w.speed) * dt;
     }
 }
