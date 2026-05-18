@@ -2,7 +2,7 @@ import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture, CGFobject, CGF
 import { MySphere } from './primitives/MySphere.js';
 import { MyGround } from './MyGround.js';
 import { Cloud } from './entities/Cloud.js';
-import { MyFlower } from './MyFlower.js';
+import { Flower } from './entities/Flower.js';
 
 export class MyScene extends CGFscene {
     constructor() { super(); }
@@ -24,7 +24,7 @@ export class MyScene extends CGFscene {
         this.ground = new MyGround(this, 200, 50);  // Reduced from 100 to 50 divisions
         this.sun   = new MySphere(this, 16, 16);
         this.player = new MySphere(this, 16, 16);
-        this.flower = new MyFlower(this, 6);
+        this.flower = new Flower(this, 6);
 
         this.numClouds = 5;
         this.cloudIterations = 2;

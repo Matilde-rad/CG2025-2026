@@ -1,13 +1,13 @@
-import { CGFobject, CGFappearance } from '../lib/CGF.js';
-import { MySphere } from './primitives/MySphere.js';
+import { CGFobject, CGFappearance } from '../../lib/CGF.js';
+import { MySphere } from '../primitives/MySphere.js';
 
 /**
- * MyFlower
+ * Flower
  * @constructor
  * @param scene - Reference to MyScene object
  * @param numPetals - Number of petals (default 6)
  */
-export class MyFlower extends CGFobject {
+export class Flower extends CGFobject {
     constructor(scene, numPetals = 6) {
         super(scene);
         this.numPetals = numPetals;
