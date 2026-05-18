@@ -1,7 +1,7 @@
 import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture, CGFobject, CGFshader } from '../lib/CGF.js';
 import { MySphere } from './primitives/MySphere.js';
 import { MyGround } from './MyGround.js';
-import { MyCloud } from './MyCloud.js';
+import { Cloud } from './entities/Cloud.js';
 import { MyFlower } from './MyFlower.js';
 
 export class MyScene extends CGFscene {
@@ -91,7 +91,7 @@ export class MyScene extends CGFscene {
             const iterations = 1 + Math.floor(Math.random() * 3);
 
             this.clouds.push({
-                cloud: new MyCloud(this, iterations),
+                cloud: new Cloud(this, iterations),
                 pos: [x, y, z],
                 scale: scale
             });
