@@ -3,11 +3,9 @@ import { MySphere } from '../primitives/MySphere.js';
 
 export class CloudView {
     constructor(scene, iterations = 2) {
-        this.scene = scene;
         this.iterations = iterations;
         this.sphere = new MySphere(scene, 16, 16);
 
-        // Cloud appearance (white/light gray)
         this.cloudAppearance = new CGFappearance(scene);
         this.cloudAppearance.setAmbient(0.9, 0.9, 0.95, 1.0);
         this.cloudAppearance.setDiffuse(1.0, 1.0, 1.0, 1.0);
@@ -136,16 +134,14 @@ export class CloudView {
         }
     }
 
-    display() {
+    render(scene, t) {
         this.cloudAppearance.apply();
-
-        for (let puff of this.puffs) {
-            this.scene.pushMatrix();
-            this.scene.translate(puff.x, puff.y, puff.z);
-            this.scene.scale(puff.scale, puff.scale, puff.scale);
+        for (const puff of this.puffs) {
+            scene.pushMatrix();
+            scene.translate(puff.x, puff.y, puff.z);
+            scene.scale(puff.scale, puff.scale, puff.scale);
             this.sphere.display();
-            this.scene.popMatrix();
+            scene.popMatrix();
         }
     }
-
 }

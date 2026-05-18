@@ -1,4 +1,4 @@
-import { CGFobject, CGFappearance, CGFtexture, CGFshader } from '../../../lib/CGF.js';
+import { CGFobject, CGFtexture, CGFshader } from '../../../lib/CGF.js';
 
 class TerrainMesh extends CGFobject {
     constructor(scene, size, divs) {
@@ -43,23 +43,22 @@ class TerrainMesh extends CGFobject {
 
 export class TerrainView {
     constructor(scene, config) {
-        this.scene = scene;
-        this.cfg = config;
         this.mesh = new TerrainMesh(scene, config.size, config.divs);
         this.shader = new CGFshader(scene.gl, config.shaderVert, config.shaderFrag);
         this.texture = new CGFtexture(scene, config.surfacePath);
         this.heightMap = new CGFtexture(scene, config.heightmapPath);
+        this.uniforms = {
+            uSampler: 0,
+            heightMap: 1,
+            uTileFactor: config.tileFactor,
+        };
     }
 
     render(terrain, scene) {
         scene.setActiveShader(this.shader);
         this.texture.bind(0);
         this.heightMap.bind(1);
-        this.shader.setUniformsValues({
-            uSampler: 0,
-            heightMap: 1,
-            uTileFactor: this.cfg.tileFactor,
-        });
+        this.shader.setUniformsValues(this.uniforms);
         this.mesh.display();
         scene.setActiveShader(scene.defaultShader);
     }

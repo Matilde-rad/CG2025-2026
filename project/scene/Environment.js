@@ -4,7 +4,6 @@ import { CloudView } from '../render/views/CloudView.js';
 
 export class Environment {
     constructor(scene, config) {
-        this.scene = scene;
         this.cfg = config;
 
         this.sky = new MySphere(scene, config.skySlices, config.skyStacks, true, true);
@@ -26,33 +25,22 @@ export class Environment {
         this.sunMat.setEmission(1.0, 0.98, 0.6, 1);
         this.sunMat.setShininess(100);
 
-        this.driftAngle = 0;
-        this.initClouds();
-    }
-
-    initClouds() {
-        const cfg = this.cfg;
         this.clouds = [];
-        for (let i = 0; i < cfg.numClouds; i++) {
-            const x = (Math.random() - 0.5) * cfg.cloudXZRange;
-            const y = cfg.cloudYMin + Math.random() * (cfg.cloudYMax - cfg.cloudYMin);
-            const z = (Math.random() - 0.5) * cfg.cloudXZRange;
-            const scale = cfg.cloudScaleMin + Math.random() * (cfg.cloudScaleMax - cfg.cloudScaleMin);
-            const iterations = cfg.cloudIterMin + Math.floor(Math.random() * (cfg.cloudIterMax - cfg.cloudIterMin + 1));
+        for (let i = 0; i < config.numClouds; i++) {
+            const x = (Math.random() - 0.5) * config.cloudXZRange;
+            const y = config.cloudYMin + Math.random() * (config.cloudYMax - config.cloudYMin);
+            const z = (Math.random() - 0.5) * config.cloudXZRange;
+            const scale = config.cloudScaleMin + Math.random() * (config.cloudScaleMax - config.cloudScaleMin);
+            const iterations = config.cloudIterMin + Math.floor(Math.random() * (config.cloudIterMax - config.cloudIterMin + 1));
             this.clouds.push({
-                cloud: new CloudView(this.scene, iterations),
+                view: new CloudView(scene, iterations),
                 pos: [x, y, z],
                 scale,
             });
         }
     }
 
-    update(t, dt) {
-        this.driftAngle += this.cfg.cloudDriftSpeed;
-    }
-
-    display() {
-        const scene = this.scene;
+    render(scene, t) {
         const cfg = this.cfg;
 
         scene.setActiveShader(this.skyShader);
@@ -64,19 +52,20 @@ export class Environment {
         scene.setActiveShader(scene.defaultShader);
 
         scene.pushMatrix();
-        scene.translate(...cfg.sunPosition);
+        scene.translate(cfg.sunPosition[0], cfg.sunPosition[1], cfg.sunPosition[2]);
         scene.scale(cfg.sunScale, cfg.sunScale, cfg.sunScale);
         this.sunMat.apply();
         this.sun.display();
         scene.popMatrix();
 
+        const driftAngle = t * cfg.cloudDriftSpeed;
         scene.pushMatrix();
-        scene.rotate(this.driftAngle, 0, 1, 0);
+        scene.rotate(driftAngle, 0, 1, 0);
         for (const c of this.clouds) {
             scene.pushMatrix();
             scene.translate(c.pos[0], c.pos[1], c.pos[2]);
             scene.scale(c.scale, c.scale, c.scale);
-            c.cloud.display();
+            c.view.render(scene, t);
             scene.popMatrix();
         }
         scene.popMatrix();

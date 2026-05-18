@@ -38,7 +38,7 @@ export const CONFIG = {
         cloudScaleMax: 4.5,
         cloudIterMin: 1,
         cloudIterMax: 3,
-        cloudDriftSpeed: 0.0002,
+        cloudDriftSpeed: 0.000012,
     },
     flower: {
         numPetals: 6,

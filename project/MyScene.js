@@ -3,6 +3,7 @@ import { CONFIG } from './game/config.js';
 import { PrairieLayout } from './game/PrairieLayout.js';
 import { Game } from './game/Game.js';
 import { Environment } from './scene/Environment.js';
+import { loadHeightmap } from './scene/loadHeightmap.js';
 import { TerrainView } from './render/views/TerrainView.js';
 import { WagonView } from './render/views/WagonView.js';
 import { FlowerView } from './render/views/FlowerView.js';
@@ -24,6 +25,9 @@ export class MyScene extends CGFscene {
 
         this.input = new InputState();
         this.game = new Game(CONFIG, PrairieLayout.seed(CONFIG));
+        loadHeightmap(CONFIG.terrain.heightmapPath, data => {
+            this.game.world.terrain.heightData = data;
+        });
 
         this.axis = new CGFaxis(this);
         this.environment = new Environment(this, CONFIG.environment);
@@ -36,6 +40,7 @@ export class MyScene extends CGFscene {
         this.displayAxis = true;
         this.setUpdatePeriod(1000 / 60);
 
+        this.t = 0;
         this._lastTime = null;
     }
 
@@ -62,14 +67,11 @@ export class MyScene extends CGFscene {
         this._lastTime = t;
         this.t = t;
 
-        this.environment.update(t, dt);
         const events = this.game.tick(dt, this.input);
         this.handleEvents(events);
     }
 
-    handleEvents(events) {
-        // Render-side reactions to transient game events go here.
-    }
+    handleEvents(events) {}
 
     setDefaultAppearance() {
         this.setAmbient(0.4, 0.4, 0.4, 1);
@@ -90,7 +92,7 @@ export class MyScene extends CGFscene {
 
         const w = this.game.world;
 
-        this.environment.display();
+        this.environment.render(this, this.t);
         this.views.terrain.render(w.terrain, this);
 
         for (const flower of w.flowers) {
@@ -105,6 +107,8 @@ export class MyScene extends CGFscene {
         }
 
         this.pushMatrix();
+        this.translate(w.wagon.position.x, w.wagon.position.y, w.wagon.position.z);
+        this.rotate(w.wagon.headingRad, 0, 1, 0);
         this.views.wagon.render(w.wagon, this);
         this.popMatrix();
     }
