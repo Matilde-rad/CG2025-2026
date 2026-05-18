@@ -1,5 +1,6 @@
 import { CGFscene, CGFcamera, CGFaxis } from '../lib/CGF.js';
-import { Terrain } from './scene/Terrain.js';
+import { Terrain } from './world/Terrain.js';
+import { TerrainView } from './render/views/TerrainView.js';
 import { Environment } from './scene/Environment.js';
 import { FlowerView } from './render/views/FlowerView.js';
 import { WagonView } from './render/views/WagonView.js';
@@ -23,7 +24,12 @@ export class MyScene extends CGFscene {
 
         this.axis   = new CGFaxis(this);
         this.environment = new Environment(this);
-        this.ground = new Terrain(this, 200, 50);  // Reduced from 100 to 50 divisions
+        this.terrain = new Terrain({
+            size: 200,
+            heightScale: 7,
+            heightmapPath: 'textures/terrainMap.jpg',
+        });
+        this.terrainView = new TerrainView(this, 200, 50);
         this.wagon = new WagonView(this);
         this.flower = new FlowerView(this, 6);
 
@@ -68,7 +74,7 @@ export class MyScene extends CGFscene {
         k.integrate(dt);
 
         this.wagon.position.x = k.position.x;
-        this.wagon.position.y = this.ground.getHeightAt(k.position.x, k.position.z) + 1;
+        this.wagon.position.y = this.terrain.heightAt(k.position.x, k.position.z) + 1;
         this.wagon.position.z = k.position.z;
         this.wagon.headingRad = k.headingRad;
     }
@@ -93,7 +99,7 @@ export class MyScene extends CGFscene {
 
         this.environment.display();
 
-        this.ground.display();
+        this.terrainView.render(this.terrain, this);
 
         // Wagon
         this.pushMatrix();
@@ -103,7 +109,7 @@ export class MyScene extends CGFscene {
 
         // Flower
         this.pushMatrix();
-        this.translate(0, this.ground.getHeightAt(0,0), 0);
+        this.translate(0, this.terrain.heightAt(0, 0), 0);
         this.flower.display();
         this.popMatrix();
     }
