@@ -1,14 +1,12 @@
 import { CGFscene, CGFcamera, CGFaxis } from '../lib/CGF.js';
 import { CONFIG } from './game/config.js';
 import { PrairieLayout } from './game/PrairieLayout.js';
-import { World } from './world/World.js';
-import { TerrainView } from './render/views/TerrainView.js';
+import { Game } from './game/Game.js';
 import { Environment } from './scene/Environment.js';
-import { FlowerView } from './render/views/FlowerView.js';
+import { TerrainView } from './render/views/TerrainView.js';
 import { WagonView } from './render/views/WagonView.js';
+import { FlowerView } from './render/views/FlowerView.js';
 import { InputState } from './controls/InputState.js';
-import { InputSystem } from './systems/InputSystem.js';
-import { WagonKinematics } from './systems/WagonKinematics.js';
 
 export class MyScene extends CGFscene {
     constructor() { super(); }
@@ -24,24 +22,20 @@ export class MyScene extends CGFscene {
         this.gl.depthFunc(this.gl.LEQUAL);
         this.enableTextures(true);
 
-        const layout = PrairieLayout.seed(CONFIG);
-        this.world = World.fromLayout(CONFIG, layout);
+        this.input = new InputState();
+        this.game = new Game(CONFIG, PrairieLayout.seed(CONFIG));
 
         this.axis = new CGFaxis(this);
         this.environment = new Environment(this, CONFIG.environment);
-        this.terrainView = new TerrainView(this, CONFIG.terrain);
-        this.wagonView = new WagonView(this, CONFIG.wagon);
-        this.flowerView = new FlowerView(this, CONFIG.flower);
+        this.views = {
+            terrain: new TerrainView(this, CONFIG.terrain),
+            wagon:   new WagonView(this, CONFIG.wagon),
+            flower:  new FlowerView(this, CONFIG.flower),
+        };
 
         this.displayAxis = true;
-        this.setUpdatePeriod(16);
+        this.setUpdatePeriod(1000 / 60);
 
-        this.input = new InputState();
-        this.systems = [
-            new InputSystem(CONFIG),
-            new WagonKinematics(CONFIG),
-        ];
-        this._events = [];
         this._lastTime = null;
     }
 
@@ -66,12 +60,15 @@ export class MyScene extends CGFscene {
         if (this._lastTime === null) { this._lastTime = t; return; }
         const dt = (t - this._lastTime) / 1000.0;
         this._lastTime = t;
-        this.environment.update(t, dt);
+        this.t = t;
 
-        this._events.length = 0;
-        for (const sys of this.systems) {
-            sys.tick(this.world, dt, this.input, this._events);
-        }
+        this.environment.update(t, dt);
+        const events = this.game.tick(dt, this.input);
+        this.handleEvents(events);
+    }
+
+    handleEvents(events) {
+        // Render-side reactions to transient game events go here.
     }
 
     setDefaultAppearance() {
@@ -91,22 +88,24 @@ export class MyScene extends CGFscene {
         if (this.displayAxis) this.axis.display();
         this.setDefaultAppearance();
 
+        const w = this.game.world;
+
         this.environment.display();
-        this.terrainView.render(this.world.terrain, this);
+        this.views.terrain.render(w.terrain, this);
 
-        this.pushMatrix();
-        this.wagonView.render(this.world.wagon, this);
-        this.popMatrix();
-
-        for (const flower of this.world.flowers) {
+        for (const flower of w.flowers) {
             this.pushMatrix();
             this.translate(
                 flower.position.x,
-                this.world.terrain.heightAt(flower.position.x, flower.position.z),
+                w.terrain.heightAt(flower.position.x, flower.position.z),
                 flower.position.z
             );
-            this.flowerView.render(flower, this);
+            this.views.flower.render(flower, this);
             this.popMatrix();
         }
+
+        this.pushMatrix();
+        this.views.wagon.render(w.wagon, this);
+        this.popMatrix();
     }
 }
