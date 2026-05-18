@@ -1,87 +1,75 @@
 import { CGFobject, CGFappearance } from '../../../lib/CGF.js';
 import { MySphere } from '../primitives/MySphere.js';
 
-export class FlowerView extends CGFobject {
+const PETAL_COLORS = [
+    [1.0, 0.8, 0.9],  // pink
+    [1.0, 0.4, 0.4],  // red
+    [0.9, 0.7, 1.0],  // purple
+    [1.0, 0.9, 0.4],  // yellow
+    [1.0, 0.6, 0.2],  // orange
+    [0.9, 0.9, 1.0],  // white/light blue
+    [0.4, 0.6, 1.0],  // blue
+];
+
+export class FlowerView {
     constructor(scene, numPetals = 6) {
-        super(scene);
+        this.scene = scene;
         this.numPetals = numPetals;
         this.stem = new MyCylinder(scene, 0.05, 6);
         this.petal = new MyPetal(scene);
         this.center = new MySphere(scene, 8, 8);
 
-        // Random color selection for petals
-        const possibleColors = [
-            [1.0, 0.8, 0.9],  // Pink
-            [1.0, 0.4, 0.4],  // Red
-            [0.9, 0.7, 1.0],  // Purple
-            [1.0, 0.9, 0.4],  // Yellow
-            [1.0, 0.6, 0.2],  // Orange
-            [0.9, 0.9, 1.0],  // White/Light blue
-            [0.4, 0.6, 1.0]   // Blue
-        ];
-        const randomColor = possibleColors[Math.floor(Math.random() * possibleColors.length)];
+        this.stemMaterial = new CGFappearance(scene);
+        this.stemMaterial.setAmbient(0.2, 0.5, 0.2, 1.0);
+        this.stemMaterial.setDiffuse(0.3, 0.6, 0.3, 1.0);
+        this.stemMaterial.setSpecular(0.1, 0.1, 0.1, 1.0);
+        this.stemMaterial.setShininess(10);
 
-        // Random height (between 1.5 and 3.0)
-        this.stemHeight = 1.5 + Math.random() * 1.5;
+        this.petalMaterials = PETAL_COLORS.map(c => {
+            const m = new CGFappearance(scene);
+            m.setAmbient(c[0] * 0.9, c[1] * 0.9, c[2] * 0.9, 1.0);
+            m.setDiffuse(c[0], c[1], c[2], 1.0);
+            m.setSpecular(0.3, 0.3, 0.3, 1.0);
+            m.setShininess(20);
+            return m;
+        });
 
-        // Stem appearance (green/brown)
-        this.stemAppearance = new CGFappearance(scene);
-        this.stemAppearance.setAmbient(0.2, 0.5, 0.2, 1.0);
-        this.stemAppearance.setDiffuse(0.3, 0.6, 0.3, 1.0);
-        this.stemAppearance.setSpecular(0.1, 0.1, 0.1, 1.0);
-        this.stemAppearance.setShininess(10);
-
-        // Petal appearance (random color)
-        this.petalAppearance = new CGFappearance(scene);
-        this.petalAppearance.setAmbient(randomColor[0] * 0.9, randomColor[1] * 0.9, randomColor[2] * 0.9, 1.0);
-        this.petalAppearance.setDiffuse(randomColor[0], randomColor[1], randomColor[2], 1.0);
-        this.petalAppearance.setSpecular(0.3, 0.3, 0.3, 1.0);
-        this.petalAppearance.setShininess(20);
-
-        // Center appearance (yellow)
-        this.centerAppearance = new CGFappearance(scene);
-        this.centerAppearance.setAmbient(0.9, 0.8, 0.2, 1.0);
-        this.centerAppearance.setDiffuse(1.0, 0.9, 0.3, 1.0);
-        this.centerAppearance.setSpecular(0.5, 0.5, 0.3, 1.0);
-        this.centerAppearance.setShininess(30);
+        this.centerMaterial = new CGFappearance(scene);
+        this.centerMaterial.setAmbient(0.9, 0.8, 0.2, 1.0);
+        this.centerMaterial.setDiffuse(1.0, 0.9, 0.3, 1.0);
+        this.centerMaterial.setSpecular(0.5, 0.5, 0.3, 1.0);
+        this.centerMaterial.setShininess(30);
     }
 
-    display() {
-        // Draw stem
-        this.scene.pushMatrix();
-        this.stemAppearance.apply();
-        this.scene.scale(1, this.stemHeight, 1);
+    render(flower, scene) {
+        scene.pushMatrix();
+        this.stemMaterial.apply();
+        scene.scale(1, flower.stemHeight, 1);
         this.stem.display();
-        this.scene.popMatrix();
+        scene.popMatrix();
 
-        // Draw petals in a circle
-        this.scene.pushMatrix();
-        this.scene.translate(0, this.stemHeight, 0);
+        scene.pushMatrix();
+        scene.translate(0, flower.stemHeight, 0);
 
+        const petalMat = this.petalMaterials[flower.colorIndex % this.petalMaterials.length];
         for (let i = 0; i < this.numPetals; i++) {
             const angle = (2 * Math.PI * i) / this.numPetals;
-
-            this.scene.pushMatrix();
-            this.scene.rotate(angle, 0, 1, 0);
-            this.scene.translate(0, -0.08, 0.08);
-            this.scene.rotate(Math.PI / 3, 1, 0, 0);
-            this.petalAppearance.apply();
+            scene.pushMatrix();
+            scene.rotate(angle, 0, 1, 0);
+            scene.translate(0, -0.08, 0.08);
+            scene.rotate(Math.PI / 3, 1, 0, 0);
+            petalMat.apply();
             this.petal.display();
-            this.scene.popMatrix();
+            scene.popMatrix();
         }
 
-        // Draw center
-        this.centerAppearance.apply();
-        this.scene.scale(0.08, 0.08, 0.08);
+        this.centerMaterial.apply();
+        scene.scale(0.08, 0.08, 0.08);
         this.center.display();
-
-        this.scene.popMatrix();
+        scene.popMatrix();
     }
 }
 
-/**
- * MyCylinder - Simple cylinder for the stem
- */
 class MyCylinder extends CGFobject {
     constructor(scene, radius, slices) {
         super(scene);
@@ -118,9 +106,6 @@ class MyCylinder extends CGFobject {
     }
 }
 
-/**
- * MyPetal - Simple petal shape
- */
 class MyPetal extends CGFobject {
     constructor(scene) {
         super(scene);
@@ -128,36 +113,23 @@ class MyPetal extends CGFobject {
     }
 
     initBuffers() {
-        // Front face vertices
         this.vertices = [
             0, 0, 0,
             0.2, 0.1, 0,
             0, 0.5, 0,
             -0.2, 0.1, 0,
-            // Back face vertices (same positions)
             0, 0, 0,
             0.2, 0.1, 0,
             0, 0.5, 0,
-            -0.2, 0.1, 0
+            -0.2, 0.1, 0,
         ];
-
-        // Front face indices + back face indices
         this.indices = [
-            0, 1, 2, 0, 2, 3,  // Front face
-            4, 6, 5, 4, 7, 6   // Back face
+            0, 1, 2, 0, 2, 3,
+            4, 6, 5, 4, 7, 6,
         ];
-
         this.normals = [
-            // Front face normals
-            0, 0, 1,
-            0, 0, 1,
-            0, 0, 1,
-            0, 0, 1,
-            // Back face normals
-            0, 0, -1,
-            0, 0, -1,
-            0, 0, -1,
-            0, 0, -1
+            0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+            0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1,
         ];
 
         this.primitiveType = this.scene.gl.TRIANGLES;

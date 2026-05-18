@@ -1,11 +1,26 @@
 import { CGFscene, CGFcamera, CGFaxis } from '../lib/CGF.js';
-import { Terrain } from './world/Terrain.js';
+import { World } from './world/World.js';
 import { TerrainView } from './render/views/TerrainView.js';
 import { Environment } from './scene/Environment.js';
 import { FlowerView } from './render/views/FlowerView.js';
 import { WagonView } from './render/views/WagonView.js';
 import { InputState } from './controls/InputState.js';
 import { WagonKinematics } from './systems/WagonKinematics.js';
+
+const SCENE_CONFIG = {
+    terrain: {
+        size: 200,
+        divs: 50,
+        heightScale: 7,
+        heightmapPath: 'textures/terrainMap.jpg',
+    },
+};
+
+const INITIAL_LAYOUT = {
+    flowers: [
+        { position: { x: 0, y: 0, z: 0 }, colorIndex: 3, stemHeight: 2 },
+    ],
+};
 
 export class MyScene extends CGFscene {
     constructor() { super(); }
@@ -16,25 +31,20 @@ export class MyScene extends CGFscene {
         this.initLights();
 
         this.gl.clearColor(0, 0, 0, 1.0);
-        this.gl.clearDepth(200.0);
         this.gl.enable(this.gl.DEPTH_TEST);
         this.gl.enable(this.gl.CULL_FACE);
         this.gl.depthFunc(this.gl.LEQUAL);
         this.enableTextures(true);
 
-        this.axis   = new CGFaxis(this);
+        this.world = World.fromLayout(SCENE_CONFIG, INITIAL_LAYOUT);
+
+        this.axis = new CGFaxis(this);
         this.environment = new Environment(this);
-        this.terrain = new Terrain({
-            size: 200,
-            heightScale: 7,
-            heightmapPath: 'textures/terrainMap.jpg',
-        });
-        this.terrainView = new TerrainView(this, 200, 50);
-        this.wagon = new WagonView(this);
-        this.flower = new FlowerView(this, 6);
+        this.terrainView = new TerrainView(this, SCENE_CONFIG.terrain.size, SCENE_CONFIG.terrain.divs);
+        this.wagonView = new WagonView(this);
+        this.flowerView = new FlowerView(this, 6);
 
         this.displayAxis = true;
-
         this.setUpdatePeriod(16);
 
         this.input = new InputState();
@@ -73,10 +83,11 @@ export class MyScene extends CGFscene {
         else if (this.input.isDown('KeyD')) k.steer(dt, 1);
         k.integrate(dt);
 
-        this.wagon.position.x = k.position.x;
-        this.wagon.position.y = this.terrain.heightAt(k.position.x, k.position.z) + 1;
-        this.wagon.position.z = k.position.z;
-        this.wagon.headingRad = k.headingRad;
+        const w = this.world.wagon;
+        w.position.x = k.position.x;
+        w.position.y = this.world.terrain.heightAt(k.position.x, k.position.z) + 1;
+        w.position.z = k.position.z;
+        w.headingRad = k.headingRad;
     }
 
     setDefaultAppearance() {
@@ -94,23 +105,24 @@ export class MyScene extends CGFscene {
         this.applyViewMatrix();
 
         if (this.displayAxis) this.axis.display();
-
         this.setDefaultAppearance();
 
         this.environment.display();
+        this.terrainView.render(this.world.terrain, this);
 
-        this.terrainView.render(this.terrain, this);
-
-        // Wagon
         this.pushMatrix();
-        this.wagon.applyPose(this);
-        this.wagon.display(this);
+        this.wagonView.render(this.world.wagon, this);
         this.popMatrix();
 
-        // Flower
-        this.pushMatrix();
-        this.translate(0, this.terrain.heightAt(0, 0), 0);
-        this.flower.display();
-        this.popMatrix();
+        for (const flower of this.world.flowers) {
+            this.pushMatrix();
+            this.translate(
+                flower.position.x,
+                this.world.terrain.heightAt(flower.position.x, flower.position.z),
+                flower.position.z
+            );
+            this.flowerView.render(flower, this);
+            this.popMatrix();
+        }
     }
 }

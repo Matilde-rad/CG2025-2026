@@ -4,6 +4,7 @@ import { MySphere } from '../primitives/MySphere.js';
 const CONFIG = {
     bodySlices: 16,
     bodyStacks: 16,
+    bodyHeightOffset: 1,
 };
 
 export class WagonView {
@@ -16,17 +17,11 @@ export class WagonView {
         this.material.setDiffuse(0.4, 0.6, 1.0, 1);
         this.material.setSpecular(0.8, 0.8, 0.9, 1);
         this.material.setShininess(50);
-
-        this.position = { x: 0, y: 0, z: 0 };
-        this.headingRad = 0;
     }
 
-    applyPose(scene) {
-        scene.translate(this.position.x, this.position.y, this.position.z);
-        scene.rotate(this.headingRad, 0, 1, 0);
-    }
-
-    display(scene) {
+    render(wagon, scene) {
+        scene.translate(wagon.position.x, wagon.position.y, wagon.position.z);
+        scene.rotate(wagon.headingRad, 0, 1, 0);
         this.material.apply();
         this.body.display();
     }
