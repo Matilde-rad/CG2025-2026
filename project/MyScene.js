@@ -1,8 +1,8 @@
-import { CGFscene, CGFcamera, CGFaxis, CGFappearance } from '../lib/CGF.js';
-import { MySphere } from './primitives/MySphere.js';
+import { CGFscene, CGFcamera, CGFaxis } from '../lib/CGF.js';
 import { Terrain } from './scene/Terrain.js';
 import { Environment } from './scene/Environment.js';
 import { Flower } from './entities/Flower.js';
+import { Wagon } from './entities/Wagon.js';
 
 export class MyScene extends CGFscene {
     constructor() { super(); }
@@ -22,14 +22,8 @@ export class MyScene extends CGFscene {
         this.axis   = new CGFaxis(this);
         this.environment = new Environment(this);
         this.ground = new Terrain(this, 200, 50);  // Reduced from 100 to 50 divisions
-        this.player = new MySphere(this, 16, 16);
+        this.wagon = new Wagon(this);
         this.flower = new Flower(this, 6);
-
-        this.playerMat = new CGFappearance(this);
-        this.playerMat.setAmbient(0.3, 0.5, 0.9, 1);
-        this.playerMat.setDiffuse(0.4, 0.6, 1.0, 1);
-        this.playerMat.setSpecular(0.8, 0.8, 0.9, 1);
-        this.playerMat.setShininess(50);
 
         this.displayAxis = true;
 
@@ -101,13 +95,15 @@ export class MyScene extends CGFscene {
 
         this.ground.display();
 
-        // Player
-        this.pushMatrix();
+        // Wagon
         const terrainHeight = this.ground.getHeightAt(this.posX, this.posZ);
-        this.translate(this.posX, terrainHeight + 1, this.posZ);
-        this.rotate(this.angle, 0, 1, 0);
-        this.playerMat.apply();
-        this.player.display();
+        this.wagon.position.x = this.posX;
+        this.wagon.position.y = terrainHeight + 1;
+        this.wagon.position.z = this.posZ;
+        this.wagon.headingRad = this.angle;
+        this.pushMatrix();
+        this.wagon.applyPose(this);
+        this.wagon.display(this);
         this.popMatrix();
 
         // Flower
