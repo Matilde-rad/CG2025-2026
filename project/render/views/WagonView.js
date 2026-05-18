@@ -1,16 +1,11 @@
 import { CGFappearance } from '../../../lib/CGF.js';
 import { MySphere } from '../primitives/MySphere.js';
 
-const CONFIG = {
-    bodySlices: 16,
-    bodyStacks: 16,
-    bodyHeightOffset: 1,
-};
-
 export class WagonView {
-    constructor(scene) {
+    constructor(scene, config) {
         this.scene = scene;
-        this.body = new MySphere(scene, CONFIG.bodySlices, CONFIG.bodyStacks);
+        this.cfg = config;
+        this.body = new MySphere(scene, config.bodySlices, config.bodyStacks);
 
         this.material = new CGFappearance(scene);
         this.material.setAmbient(0.3, 0.5, 0.9, 1);

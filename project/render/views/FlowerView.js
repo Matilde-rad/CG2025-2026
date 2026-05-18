@@ -12,9 +12,9 @@ const PETAL_COLORS = [
 ];
 
 export class FlowerView {
-    constructor(scene, numPetals = 6) {
+    constructor(scene, config) {
         this.scene = scene;
-        this.numPetals = numPetals;
+        this.numPetals = config.numPetals;
         this.stem = new MyCylinder(scene, 0.05, 6);
         this.petal = new MyPetal(scene);
         this.center = new MySphere(scene, 8, 8);

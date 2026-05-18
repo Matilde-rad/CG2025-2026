@@ -1,4 +1,6 @@
 import { CGFscene, CGFcamera, CGFaxis } from '../lib/CGF.js';
+import { CONFIG } from './game/config.js';
+import { PrairieLayout } from './game/PrairieLayout.js';
 import { World } from './world/World.js';
 import { TerrainView } from './render/views/TerrainView.js';
 import { Environment } from './scene/Environment.js';
@@ -6,21 +8,6 @@ import { FlowerView } from './render/views/FlowerView.js';
 import { WagonView } from './render/views/WagonView.js';
 import { InputState } from './controls/InputState.js';
 import { WagonKinematics } from './systems/WagonKinematics.js';
-
-const SCENE_CONFIG = {
-    terrain: {
-        size: 200,
-        divs: 50,
-        heightScale: 7,
-        heightmapPath: 'textures/terrainMap.jpg',
-    },
-};
-
-const INITIAL_LAYOUT = {
-    flowers: [
-        { position: { x: 0, y: 0, z: 0 }, colorIndex: 3, stemHeight: 2 },
-    ],
-};
 
 export class MyScene extends CGFscene {
     constructor() { super(); }
@@ -36,13 +23,14 @@ export class MyScene extends CGFscene {
         this.gl.depthFunc(this.gl.LEQUAL);
         this.enableTextures(true);
 
-        this.world = World.fromLayout(SCENE_CONFIG, INITIAL_LAYOUT);
+        const layout = PrairieLayout.seed(CONFIG);
+        this.world = World.fromLayout(CONFIG, layout);
 
         this.axis = new CGFaxis(this);
-        this.environment = new Environment(this);
-        this.terrainView = new TerrainView(this, SCENE_CONFIG.terrain.size, SCENE_CONFIG.terrain.divs);
-        this.wagonView = new WagonView(this);
-        this.flowerView = new FlowerView(this, 6);
+        this.environment = new Environment(this, CONFIG.environment);
+        this.terrainView = new TerrainView(this, CONFIG.terrain);
+        this.wagonView = new WagonView(this, CONFIG.wagon);
+        this.flowerView = new FlowerView(this, CONFIG.flower);
 
         this.displayAxis = true;
         this.setUpdatePeriod(16);
@@ -85,7 +73,7 @@ export class MyScene extends CGFscene {
 
         const w = this.world.wagon;
         w.position.x = k.position.x;
-        w.position.y = this.world.terrain.heightAt(k.position.x, k.position.z) + 1;
+        w.position.y = this.world.terrain.heightAt(k.position.x, k.position.z) + CONFIG.wagon.bodyHeightOffset;
         w.position.z = k.position.z;
         w.headingRad = k.headingRad;
     }

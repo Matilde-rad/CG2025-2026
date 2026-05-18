@@ -1,13 +1,5 @@
 import { CGFobject, CGFappearance, CGFtexture, CGFshader } from '../../../lib/CGF.js';
 
-const CONFIG = {
-    tileFactor: 20,
-    surfacePath: 'textures/18_flowery meadow texture-seamless.jpg',
-    heightmapPath: 'textures/terrainMap.jpg',
-    shaderVert: 'shaders/terrain.vert',
-    shaderFrag: 'shaders/terrain.frag',
-};
-
 class TerrainMesh extends CGFobject {
     constructor(scene, size, divs) {
         super(scene);
@@ -50,12 +42,13 @@ class TerrainMesh extends CGFobject {
 }
 
 export class TerrainView {
-    constructor(scene, size, divs) {
+    constructor(scene, config) {
         this.scene = scene;
-        this.mesh = new TerrainMesh(scene, size, divs);
-        this.shader = new CGFshader(scene.gl, CONFIG.shaderVert, CONFIG.shaderFrag);
-        this.texture = new CGFtexture(scene, CONFIG.surfacePath);
-        this.heightMap = new CGFtexture(scene, CONFIG.heightmapPath);
+        this.cfg = config;
+        this.mesh = new TerrainMesh(scene, config.size, config.divs);
+        this.shader = new CGFshader(scene.gl, config.shaderVert, config.shaderFrag);
+        this.texture = new CGFtexture(scene, config.surfacePath);
+        this.heightMap = new CGFtexture(scene, config.heightmapPath);
     }
 
     render(terrain, scene) {
@@ -65,7 +58,7 @@ export class TerrainView {
         this.shader.setUniformsValues({
             uSampler: 0,
             heightMap: 1,
-            uTileFactor: CONFIG.tileFactor,
+            uTileFactor: this.cfg.tileFactor,
         });
         this.mesh.display();
         scene.setActiveShader(scene.defaultShader);
