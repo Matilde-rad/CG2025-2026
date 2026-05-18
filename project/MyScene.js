@@ -1,6 +1,6 @@
 import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture, CGFobject, CGFshader } from '../lib/CGF.js';
 import { MySphere } from './primitives/MySphere.js';
-import { MyGround } from './MyGround.js';
+import { Terrain } from './scene/Terrain.js';
 import { Cloud } from './entities/Cloud.js';
 import { Flower } from './entities/Flower.js';
 
@@ -21,7 +21,7 @@ export class MyScene extends CGFscene {
 
         this.axis   = new CGFaxis(this);
         this.sky    = new MySphere(this, 32, 16, true, true);
-        this.ground = new MyGround(this, 200, 50);  // Reduced from 100 to 50 divisions
+        this.ground = new Terrain(this, 200, 50);  // Reduced from 100 to 50 divisions
         this.sun   = new MySphere(this, 16, 16);
         this.player = new MySphere(this, 16, 16);
         this.flower = new Flower(this, 6);

@@ -1,6 +1,6 @@
-import { CGFobject, CGFappearance, CGFtexture, CGFshader } from '../lib/CGF.js';
+import { CGFobject, CGFappearance, CGFtexture, CGFshader } from '../../lib/CGF.js';
 
-export class MyGround extends CGFobject {
+export class Terrain extends CGFobject {
     constructor(scene, size, divs, tileFactor = 20) {
         super(scene);
 
