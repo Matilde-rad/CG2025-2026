@@ -4,6 +4,7 @@ import { Environment } from './scene/Environment.js';
 import { Flower } from './entities/Flower.js';
 import { Wagon } from './entities/Wagon.js';
 import { InputState } from './controls/InputState.js';
+import { WagonKinematics } from './game/WagonKinematics.js';
 
 export class MyScene extends CGFscene {
     constructor() { super(); }
@@ -31,12 +32,7 @@ export class MyScene extends CGFscene {
         this.setUpdatePeriod(16);
 
         this.input = new InputState();
-
-        // movement basics
-        this.posX = 0;
-        this.posZ = 0;
-        this.angle = 0;
-        this.speed = 0;
+        this.kinematics = new WagonKinematics();
         this._lastTime = null;
     }
 
@@ -62,14 +58,19 @@ export class MyScene extends CGFscene {
         const dt = (t - this._lastTime) / 1000.0;
         this._lastTime = t;
         this.environment.update(t, dt);
-        const input = this.input;
-        if (input.isDown('KeyW'))      this.speed = Math.min(this.speed + 5 * dt, 8);
-        else if (input.isDown('KeyS')) this.speed = Math.max(this.speed - 8 * dt, 0);
-        else                           this.speed = Math.max(this.speed - 4 * dt, 0);
-        if (input.isDown('KeyA'))      this.angle -= 1.5 * dt;
-        else if (input.isDown('KeyD')) this.angle += 1.5 * dt;
-        this.posX += this.speed * Math.sin(this.angle) * dt;
-        this.posZ += this.speed * Math.cos(this.angle) * dt;
+
+        const k = this.kinematics;
+        if (this.input.isDown('KeyW'))      k.accelerate(dt);
+        else if (this.input.isDown('KeyS')) k.brake(dt);
+        else                                k.decay(dt);
+        if (this.input.isDown('KeyA'))      k.steer(dt, -1);
+        else if (this.input.isDown('KeyD')) k.steer(dt, 1);
+        k.integrate(dt);
+
+        this.wagon.position.x = k.position.x;
+        this.wagon.position.y = this.ground.getHeightAt(k.position.x, k.position.z) + 1;
+        this.wagon.position.z = k.position.z;
+        this.wagon.headingRad = k.headingRad;
     }
 
     setDefaultAppearance() {
@@ -95,11 +96,6 @@ export class MyScene extends CGFscene {
         this.ground.display();
 
         // Wagon
-        const terrainHeight = this.ground.getHeightAt(this.posX, this.posZ);
-        this.wagon.position.x = this.posX;
-        this.wagon.position.y = terrainHeight + 1;
-        this.wagon.position.z = this.posZ;
-        this.wagon.headingRad = this.angle;
         this.pushMatrix();
         this.wagon.applyPose(this);
         this.wagon.display(this);
