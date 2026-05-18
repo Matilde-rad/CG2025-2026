@@ -1,5 +1,5 @@
 import { CGFscene, CGFcamera, CGFaxis, CGFappearance, CGFtexture, CGFobject, CGFshader } from '../lib/CGF.js';
-import { MySphere } from './MySphere.js';
+import { MySphere } from './primitives/MySphere.js';
 import { MyGround } from './MyGround.js';
 import { MyCloud } from './MyCloud.js';
 import { MyFlower } from './MyFlower.js';
