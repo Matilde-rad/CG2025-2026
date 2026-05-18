@@ -1,10 +1,10 @@
 import { CGFscene, CGFcamera, CGFaxis } from '../lib/CGF.js';
 import { Terrain } from './scene/Terrain.js';
 import { Environment } from './scene/Environment.js';
-import { Flower } from './entities/Flower.js';
-import { Wagon } from './entities/Wagon.js';
+import { FlowerView } from './render/views/FlowerView.js';
+import { WagonView } from './render/views/WagonView.js';
 import { InputState } from './controls/InputState.js';
-import { WagonKinematics } from './game/WagonKinematics.js';
+import { WagonKinematics } from './systems/WagonKinematics.js';
 
 export class MyScene extends CGFscene {
     constructor() { super(); }
@@ -24,8 +24,8 @@ export class MyScene extends CGFscene {
         this.axis   = new CGFaxis(this);
         this.environment = new Environment(this);
         this.ground = new Terrain(this, 200, 50);  // Reduced from 100 to 50 divisions
-        this.wagon = new Wagon(this);
-        this.flower = new Flower(this, 6);
+        this.wagon = new WagonView(this);
+        this.flower = new FlowerView(this, 6);
 
         this.displayAxis = true;
 

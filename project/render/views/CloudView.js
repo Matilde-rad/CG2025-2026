@@ -1,15 +1,9 @@
-import { CGFobject, CGFappearance } from '../../lib/CGF.js';
+import { CGFappearance } from '../../../lib/CGF.js';
 import { MySphere } from '../primitives/MySphere.js';
 
-/**
- * Cloud
- * @constructor
- * @param scene - Reference to MyScene object
- * @param iterations - Number of iterations for cloud generation (like L-System)
- */
-export class Cloud extends CGFobject {
+export class CloudView {
     constructor(scene, iterations = 2) {
-        super(scene);
+        this.scene = scene;
         this.iterations = iterations;
         this.sphere = new MySphere(scene, 16, 16);
 

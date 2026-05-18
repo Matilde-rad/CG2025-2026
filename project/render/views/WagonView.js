@@ -1,4 +1,4 @@
-import { CGFappearance } from '../../lib/CGF.js';
+import { CGFappearance } from '../../../lib/CGF.js';
 import { MySphere } from '../primitives/MySphere.js';
 
 const CONFIG = {
@@ -6,7 +6,7 @@ const CONFIG = {
     bodyStacks: 16,
 };
 
-export class Wagon {
+export class WagonView {
     constructor(scene) {
         this.scene = scene;
         this.body = new MySphere(scene, CONFIG.bodySlices, CONFIG.bodyStacks);

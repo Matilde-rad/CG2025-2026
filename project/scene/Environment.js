@@ -1,6 +1,6 @@
 import { CGFappearance, CGFshader } from '../../lib/CGF.js';
-import { MySphere } from '../primitives/MySphere.js';
-import { Cloud } from '../entities/Cloud.js';
+import { MySphere } from '../render/primitives/MySphere.js';
+import { CloudView } from '../render/views/CloudView.js';
 
 const CONFIG = {
     skyRadius: 100,
@@ -60,7 +60,7 @@ export class Environment {
             const scale = CONFIG.cloudScaleMin + Math.random() * (CONFIG.cloudScaleMax - CONFIG.cloudScaleMin);
             const iterations = CONFIG.cloudIterMin + Math.floor(Math.random() * (CONFIG.cloudIterMax - CONFIG.cloudIterMin + 1));
             this.clouds.push({
-                cloud: new Cloud(this.scene, iterations),
+                cloud: new CloudView(this.scene, iterations),
                 pos: [x, y, z],
                 scale,
             });
