@@ -43,12 +43,21 @@ export class FlowerView {
     }
 
     render(flower, scene) {
+        // Apply inclination spreading outward from patch center
+        scene.pushMatrix();
+        // Calculate tilt axis perpendicular to radial direction
+        const tiltAxisX = -Math.sin(flower.inclineAngle);
+        const tiltAxisZ = Math.cos(flower.inclineAngle);
+        scene.rotate(-flower.inclineAmount, tiltAxisX, 0, tiltAxisZ);  // Tilt outward (negative to flip direction)
+
+        // Render stem
         scene.pushMatrix();
         this.stemMaterial.apply();
         scene.scale(1, flower.stemHeight, 1);
         this.stem.display();
         scene.popMatrix();
 
+        // Render petals and center
         scene.pushMatrix();
         scene.translate(0, flower.stemHeight, 0);
 
@@ -68,5 +77,7 @@ export class FlowerView {
         scene.scale(0.08, 0.08, 0.08);
         this.center.display();
         scene.popMatrix();
+
+        scene.popMatrix(); // Close inclination transformation
     }
 }
