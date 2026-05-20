@@ -73,6 +73,13 @@ export const CONFIG = {
         dropKey: 'KeyL',
         dropOffset: 3.0,
     },
+    delivery: {
+        hpPerBale: 15,
+    },
+    damage: {
+        hpMin: 5,
+        hpMax: 15,
+    },
     rng: {
         seed: 42,
     },

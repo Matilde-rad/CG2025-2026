@@ -16,7 +16,7 @@ export class InventorySystem {
         if (wagon.carriedBales.length >= this.cfg.capacity) return;
         const carried = new Set(wagon.carriedBales);
         const overlap = events.find(e =>
-            e.type === 'wagon_over_bale' && !carried.has(e.baleId));
+            e.type === 'wagon_bale_overlap' && !carried.has(e.baleId));
         if (!overlap) return;
 
         const bale = world.bales.find(b => b.id === overlap.baleId);

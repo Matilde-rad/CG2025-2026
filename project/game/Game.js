@@ -3,6 +3,8 @@ import { InputSystem } from '../systems/InputSystem.js';
 import { WagonKinematics } from '../systems/WagonKinematics.js';
 import { CollisionSystem } from '../systems/CollisionSystem.js';
 import { InventorySystem } from '../systems/InventorySystem.js';
+import { DeliverySystem } from '../systems/DeliverySystem.js';
+import { DamageSystem } from '../systems/DamageSystem.js';
 
 export class Game {
     constructor(config, layout) {
@@ -15,6 +17,8 @@ export class Game {
             new WagonKinematics(config),
             new CollisionSystem(config),
             new InventorySystem(config),
+            new DeliverySystem(config),
+            new DamageSystem(config),
         ];
     }
 

@@ -91,11 +91,13 @@ export class MyScene extends CGFscene {
     }
 
     _eventKey(e) {
-        if (e.type === 'wagon_hit_rock')   return `wagon_hit_rock#${e.rockIndex}`;
-        if (e.type === 'wagon_over_bale')  return `wagon_over_bale#${e.baleId}`;
-        if (e.type === 'bale_picked')      return `bale_picked#${e.baleId}`;
-        if (e.type === 'bales_dropped')    return `bales_dropped(${e.count})`;
-        if (e.type === 'input_edge')       return `input:${e.code}`;
+        if (e.type === 'wagon_rock_overlap') return `wagon_rock_overlap#${e.rockIndex}`;
+        if (e.type === 'wagon_bale_overlap') return `wagon_bale_overlap#${e.baleId}`;
+        if (e.type === 'wagon_hit_rock')     return `wagon_hit_rock(-${e.damage}hp)`;
+        if (e.type === 'bale_picked')        return `bale_picked#${e.baleId}`;
+        if (e.type === 'bales_dropped')      return `bales_dropped(${e.count})`;
+        if (e.type === 'bale_delivered')     return `bale_delivered(x${e.count},+${e.hpGained}hp)`;
+        if (e.type === 'input_edge')         return `input:${e.code}`;
         return e.type;
     }
 

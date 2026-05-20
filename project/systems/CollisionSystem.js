@@ -13,14 +13,14 @@ export class CollisionSystem {
         for (let i = 0; i < world.rocks.length; i++) {
             const rock = world.rocks[i];
             if (distXZ(wagon.position, rock.position) < wR + rock.radius) {
-                events.push({ type: 'wagon_hit_rock', rockIndex: i });
+                events.push({ type: 'wagon_rock_overlap', rockIndex: i });
             }
         }
 
         for (const bale of world.bales) {
             if (!bale.visible) continue;
             if (distXZ(wagon.position, bale.position) < wR + this.baleRadius) {
-                events.push({ type: 'wagon_over_bale', baleId: bale.id });
+                events.push({ type: 'wagon_bale_overlap', baleId: bale.id });
             }
         }
 
