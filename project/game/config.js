@@ -5,7 +5,6 @@ export const CONFIG = {
         acceleration: 20,
         drag: 1,
         maxForward: 10,
-        maxReverse: 4,
         steerRate: 4,
         bodyHeightOffset: 1,
     },
@@ -68,7 +67,7 @@ export const CONFIG = {
         wagonRadius: 1.0,
     },
     inventory: {
-        capacity: 20,
+        capacity: 2,
         pickupKey: 'KeyP',
         dropKey: 'KeyL',
         dropOffset: 3.0,

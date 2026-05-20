@@ -10,7 +10,17 @@ import { RunState } from './RunState.js';
 export class World {
     static fromLayout(config, layout) {
         const w = new World();
-        w.wagon = new Wagon();
+        const bpos     = layout.barn.position;
+        const bheading = layout.barn.headingRad;
+        const offset   = layout.barn.deliveryZoneRadius + 4;
+        w.wagon = new Wagon({
+            position: {
+                x: bpos.x + Math.sin(bheading) * offset,
+                y: 0,
+                z: bpos.z + Math.cos(bheading) * offset,
+            },
+            headingRad: bheading + Math.PI,
+        });
         w.flowerPatches = layout.flowerPatches.map(p => new FlowerPatch(p));
         w.flowers = w.flowerPatches.flatMap(patch => patch.flowers);
         w.rocks = layout.rocks.map(r => new Rock(r));

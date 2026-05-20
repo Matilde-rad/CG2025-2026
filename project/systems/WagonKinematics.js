@@ -11,7 +11,7 @@ export class WagonKinematics {
 
         w.speed += w.throttle * cfg.acceleration * dt;
         w.speed *= Math.pow(cfg.drag, dt);
-        w.speed  = clamp(w.speed, -cfg.maxReverse, cfg.maxForward);
+        w.speed  = clamp(w.speed, 0, cfg.maxForward);
 
         w.headingRad += w.steerInput * cfg.steerRate * dt;
 
