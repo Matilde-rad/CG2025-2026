@@ -2,11 +2,11 @@ export const CONFIG = {
     wagon: {
         bodySlices: 16,
         bodyStacks: 16,
-        acceleration: 10,
-        drag: 0.5,
-        maxForward: 5,
+        acceleration: 20,
+        drag: 1,
+        maxForward: 10,
         maxReverse: 4,
-        steerRate: 1.9,
+        steerRate: 4,
         bodyHeightOffset: 1,
     },
     terrain: {
@@ -79,6 +79,10 @@ export const CONFIG = {
     damage: {
         hpMin: 5,
         hpMax: 15,
+    },
+    hunger: {
+        baseHpPerSec: 0.5,
+        burdenHpPerSec: 2.0,
     },
     rng: {
         seed: 42,

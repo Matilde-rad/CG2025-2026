@@ -5,6 +5,7 @@ import { CollisionSystem } from '../systems/CollisionSystem.js';
 import { InventorySystem } from '../systems/InventorySystem.js';
 import { DeliverySystem } from '../systems/DeliverySystem.js';
 import { DamageSystem } from '../systems/DamageSystem.js';
+import { HungerSystem } from '../systems/HungerSystem.js';
 
 export class Game {
     constructor(config, layout) {
@@ -19,6 +20,7 @@ export class Game {
             new InventorySystem(config),
             new DeliverySystem(config),
             new DamageSystem(config),
+            new HungerSystem(config),
         ];
     }
 
