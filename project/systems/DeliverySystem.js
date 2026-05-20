@@ -14,6 +14,10 @@ export class DeliverySystem {
 
         rs.hp = Math.min(100, rs.hp + hpGain);
         rs.balesDelivered += count;
+        for (const id of wagon.carriedBales) {
+            const bale = world.bales.find(b => b.id === id);
+            if (bale) bale.respawnIn = this.cfg.baleRespawnDelay;
+        }
         wagon.carriedBales = [];
 
         events.push({ type: 'bale_delivered', count, hpGained: hpGain });

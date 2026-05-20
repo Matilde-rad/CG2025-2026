@@ -126,6 +126,7 @@ export class MyScene extends CGFscene {
         if (e.type === 'bale_picked')        return `bale_picked#${e.baleId}`;
         if (e.type === 'bales_dropped')      return `bales_dropped(${e.count})`;
         if (e.type === 'bale_delivered')     return `bale_delivered(x${e.count},+${e.hpGained}hp)`;
+        if (e.type === 'bale_spawned')       return `bale_spawned#${e.baleId}`;
         if (e.type === 'input_edge')         return `input:${e.code}`;
         return e.type;
     }

@@ -75,6 +75,7 @@ export const CONFIG = {
     },
     delivery: {
         hpPerBale: 15,
+        baleRespawnDelay: 5.0,
     },
     damage: {
         hpMin: 5,

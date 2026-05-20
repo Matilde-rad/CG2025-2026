@@ -3,5 +3,6 @@ export class HayBale {
         this.id = id;
         this.position = position;
         this.visible = visible;
+        this.respawnIn = null;
     }
 }
