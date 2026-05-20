@@ -14,7 +14,7 @@ export class Environment {
         this.skyMat.setEmission(1, 1, 1, 1);
         this.skyMat.setShininess(1);
         this.skyMat.loadTexture(config.skyTexture);
-        this.skyMat.setTextureWrap('REPEAT', 'CLAMP_TO_EDGE');
+        this.skyMat.setTextureWrap('REPEAT', 'REPEAT');
         this.skyShader = new CGFshader(scene.gl, config.skyShaderVert, config.skyShaderFrag);
 
         this.sun = new MySphere(scene, config.sunSlices, config.sunStacks);
