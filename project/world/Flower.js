@@ -1,0 +1,9 @@
+export class Flower {
+    constructor({ position, colorIndex = 0, stemHeight = 2, inclineAngle = 0, inclineAmount = 0 }) {
+        this.position = position;
+        this.colorIndex = colorIndex;
+        this.stemHeight = stemHeight;
+        this.inclineAngle = inclineAngle;     // Direction to tilt (radians, Y-axis rotation)
+        this.inclineAmount = inclineAmount;   // How much to tilt (radians)
+    }
+}

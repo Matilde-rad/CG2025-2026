@@ -1,19 +1,11 @@
-import { CGFobject, CGFappearance } from '../lib/CGF.js';
-import { MySphere } from './MySphere.js';
+import { CGFappearance } from '../../../lib/CGF.js';
+import { MySphere } from '../primitives/MySphere.js';
 
-/**
- * MyCloud
- * @constructor
- * @param scene - Reference to MyScene object
- * @param iterations - Number of iterations for cloud generation (like L-System)
- */
-export class MyCloud extends CGFobject {
+export class CloudView {
     constructor(scene, iterations = 2) {
-        super(scene);
         this.iterations = iterations;
         this.sphere = new MySphere(scene, 16, 16);
 
-        // Cloud appearance (white/light gray)
         this.cloudAppearance = new CGFappearance(scene);
         this.cloudAppearance.setAmbient(0.9, 0.9, 0.95, 1.0);
         this.cloudAppearance.setDiffuse(1.0, 1.0, 1.0, 1.0);
@@ -142,16 +134,14 @@ export class MyCloud extends CGFobject {
         }
     }
 
-    display() {
+    render(scene, t) {
         this.cloudAppearance.apply();
-
-        for (let puff of this.puffs) {
-            this.scene.pushMatrix();
-            this.scene.translate(puff.x, puff.y, puff.z);
-            this.scene.scale(puff.scale, puff.scale, puff.scale);
+        for (const puff of this.puffs) {
+            scene.pushMatrix();
+            scene.translate(puff.x, puff.y, puff.z);
+            scene.scale(puff.scale, puff.scale, puff.scale);
             this.sphere.display();
-            this.scene.popMatrix();
+            scene.popMatrix();
         }
     }
-
 }

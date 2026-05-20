@@ -1,0 +1,29 @@
+import { World } from '../world/World.js';
+import { InputSystem } from '../systems/InputSystem.js';
+import { WagonKinematics } from '../systems/WagonKinematics.js';
+
+export class Game {
+    constructor(config, layout) {
+        this.config = config;
+        this.world = World.fromLayout(config, layout);
+        this.events = [];
+
+        this.systems = [
+            new InputSystem(config),
+            new WagonKinematics(config),
+        ];
+    }
+
+    tick(dt, input) {
+        this.events.length = 0;
+        if (this.world.runState.phase === 'gameover') return this.events;
+        for (const sys of this.systems) {
+            sys.tick(this.world, dt, input, this.events);
+        }
+        return this.events;
+    }
+
+    reset(layout) {
+        this.world = World.fromLayout(this.config, layout);
+    }
+}
