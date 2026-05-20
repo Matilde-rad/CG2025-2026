@@ -7,6 +7,9 @@ import { loadHeightmap } from './scene/loadHeightmap.js';
 import { TerrainView } from './render/views/TerrainView.js';
 import { WagonView } from './render/views/WagonView.js';
 import { FlowerView } from './render/views/FlowerView.js';
+import { RockView } from './render/views/RockView.js';
+import { HayBaleView } from './render/views/HayBaleView.js';
+import { BarnView } from './render/views/BarnView.js';
 import { InputState } from './controls/InputState.js';
 
 export class MyScene extends CGFscene {
@@ -35,6 +38,9 @@ export class MyScene extends CGFscene {
             terrain: new TerrainView(this, CONFIG.terrain),
             wagon:   new WagonView(this, CONFIG.wagon),
             flower:  new FlowerView(this, CONFIG.flower),
+            rock:    new RockView(this, CONFIG.rocks),
+            bale:    new HayBaleView(this, CONFIG.bales),
+            barn:    new BarnView(this, CONFIG.barn),
         };
 
         this.displayAxis = true;
@@ -95,6 +101,17 @@ export class MyScene extends CGFscene {
         this.environment.render(this, this.t);
         this.views.terrain.render(w.terrain, this);
 
+        for (const rock of w.rocks) {
+            this.pushMatrix();
+            this.translate(
+                rock.position.x,
+                w.terrain.heightAt(rock.position.x, rock.position.z),
+                rock.position.z
+            );
+            this.views.rock.render(rock, this);
+            this.popMatrix();
+        }
+
         for (const flower of w.flowers) {
             this.pushMatrix();
             this.translate(
@@ -105,6 +122,28 @@ export class MyScene extends CGFscene {
             this.views.flower.render(flower, this);
             this.popMatrix();
         }
+
+        for (const bale of w.bales) {
+            if (!bale.visible) continue;
+            this.pushMatrix();
+            this.translate(
+                bale.position.x,
+                w.terrain.heightAt(bale.position.x, bale.position.z),
+                bale.position.z
+            );
+            this.views.bale.render(bale, this);
+            this.popMatrix();
+        }
+
+        this.pushMatrix();
+        this.translate(
+            w.barn.position.x,
+            w.terrain.heightAt(w.barn.position.x, w.barn.position.z),
+            w.barn.position.z
+        );
+        this.rotate(w.barn.headingRad, 0, 1, 0);
+        this.views.barn.render(w.barn, this);
+        this.popMatrix();
 
         this.pushMatrix();
         this.translate(w.wagon.position.x, w.wagon.position.y, w.wagon.position.z);

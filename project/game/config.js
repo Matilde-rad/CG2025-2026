@@ -43,6 +43,22 @@ export const CONFIG = {
     flower: {
         numPetals: 6,
     },
+    rocks: {
+        count: 12,
+        radiusMin: 0.8,
+        radiusMax: 2.2,
+        variants: 3,
+        minDistFromOrigin: 8,
+    },
+    bales: {
+        count: 6,
+        radius: 0.8,
+        minDistFromOrigin: 6,
+    },
+    barn: {
+        position: { x: 40, y: 0, z: -40 },
+        headingRad: Math.PI * 0.25,
+    },
     rng: {
         seed: 42,
     },
