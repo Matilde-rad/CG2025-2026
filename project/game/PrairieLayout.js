@@ -54,6 +54,8 @@ export class PrairieLayout {
         const barn = {
             position: { ...config.barn.position },
             headingRad: config.barn.headingRad,
+            radius: config.barn.radius,
+            deliveryZoneRadius: config.barn.deliveryZoneRadius,
         };
 
         return {

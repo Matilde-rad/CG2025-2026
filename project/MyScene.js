@@ -77,7 +77,24 @@ export class MyScene extends CGFscene {
         this.handleEvents(events);
     }
 
-    handleEvents(events) {}
+    handleEvents(events) {
+        if (events.length === 0) {
+            this._activeEventKeys = null;
+            return;
+        }
+        const keys = new Set(events.map(e => this._eventKey(e)));
+        const last = this._activeEventKeys;
+        for (const k of keys) {
+            if (!last || !last.has(k)) console.log('[collision enter]', k);
+        }
+        this._activeEventKeys = keys;
+    }
+
+    _eventKey(e) {
+        if (e.type === 'wagon_hit_rock')   return `wagon_hit_rock#${e.rockIndex}`;
+        if (e.type === 'wagon_over_bale')  return `wagon_over_bale#${e.baleId}`;
+        return e.type;
+    }
 
     setDefaultAppearance() {
         this.setAmbient(0.4, 0.4, 0.4, 1);

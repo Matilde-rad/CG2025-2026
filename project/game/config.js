@@ -58,6 +58,14 @@ export const CONFIG = {
     barn: {
         position: { x: 40, y: 0, z: -40 },
         headingRad: Math.PI * 0.25,
+        width: 8,
+        height: 5,
+        depth: 12,
+        radius: 7,
+        deliveryZoneRadius: 12,
+    },
+    collision: {
+        wagonRadius: 1.0,
     },
     rng: {
         seed: 42,

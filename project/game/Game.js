@@ -1,6 +1,7 @@
 import { World } from '../world/World.js';
 import { InputSystem } from '../systems/InputSystem.js';
 import { WagonKinematics } from '../systems/WagonKinematics.js';
+import { CollisionSystem } from '../systems/CollisionSystem.js';
 
 export class Game {
     constructor(config, layout) {
@@ -11,6 +12,7 @@ export class Game {
         this.systems = [
             new InputSystem(config),
             new WagonKinematics(config),
+            new CollisionSystem(config),
         ];
     }
 
