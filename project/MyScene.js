@@ -11,6 +11,7 @@ import { RockView } from './render/views/RockView.js';
 import { HayBaleView } from './render/views/HayBaleView.js';
 import { BarnView } from './render/views/BarnView.js';
 import { InputState } from './controls/InputState.js';
+import { chunkOf, chunkChebyshev } from './world/chunks.js';
 
 export class MyScene extends CGFscene {
     constructor() { super(); }
@@ -196,8 +197,12 @@ export class MyScene extends CGFscene {
             this.popMatrix();
         }
 
+        const chunkCfg   = CONFIG.chunks;
+        const wagonChunk = chunkOf(w.wagon.position, chunkCfg.size);
         for (const bale of w.bales) {
             if (!bale.visible) continue;
+            const bc = chunkOf(bale.position, chunkCfg.size);
+            if (chunkChebyshev(wagonChunk, bc) > chunkCfg.visibilityRange) continue;
             this.pushMatrix();
             this.translate(
                 bale.position.x,

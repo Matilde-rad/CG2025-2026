@@ -87,4 +87,8 @@ export const CONFIG = {
     rng: {
         seed: 42,
     },
+    chunks: {
+        size: 25,
+        visibilityRange: 1,
+    },
 };
