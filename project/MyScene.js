@@ -51,6 +51,7 @@ export class MyScene extends CGFscene {
 
         this.displayState = {
             hp: 100,
+            score: 0,
             balesDelivered: 0,
             carrying: 0,
             phase: 'playing',
@@ -98,6 +99,7 @@ export class MyScene extends CGFscene {
         const w  = this.game.world.wagon;
         const ds = this.displayState;
         ds.hp = rs.hp;
+        ds.score = Math.floor(rs.timer);
         ds.balesDelivered = rs.balesDelivered;
         ds.carrying = w.carriedBales.length;
         ds.phase = rs.phase;

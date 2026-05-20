@@ -11,6 +11,7 @@ export class MyInterface extends CGFinterface {
         this.gui.add(this.scene, 'displayAxis').name('Display Axis');
 
         const status = this.gui.addFolder('Status');
+        status.add(ds, 'score').listen().name('Score (s)');
         status.add(ds, 'hp', 0, 100).step(1).listen().name('HP');
         status.add(ds, 'carrying', 0, 20).step(1).listen().name('Carrying');
         status.add(ds, 'balesDelivered').listen().name('Delivered');
