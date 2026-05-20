@@ -8,6 +8,7 @@ import { DamageSystem } from '../systems/DamageSystem.js';
 import { HungerSystem } from '../systems/HungerSystem.js';
 import { BaleSpawner } from '../systems/BaleSpawner.js';
 import { ScoreSystem } from '../systems/ScoreSystem.js';
+import { TargetingSystem } from '../systems/TargetingSystem.js';
 
 export class Game {
     constructor(config, layout) {
@@ -25,6 +26,7 @@ export class Game {
             new DamageSystem(config),
             new HungerSystem(config),
             new BaleSpawner(config),
+            new TargetingSystem(config),
         ];
     }
 

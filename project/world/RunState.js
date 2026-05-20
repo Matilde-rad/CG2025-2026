@@ -5,5 +5,6 @@ export class RunState {
         this.hp = 100;
         this.balesDelivered = 0;
         this.activeRockHits = new Set();
+        this.arrowTargetBaleId = null;
     }
 }

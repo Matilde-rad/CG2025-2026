@@ -14,12 +14,11 @@ export class InventorySystem {
 
     _tryPickup(world, wagon, events) {
         if (wagon.carriedBales.length >= this.cfg.capacity) return;
-        const carried = new Set(wagon.carriedBales);
         const overlap = events.find(e =>
-            e.type === 'wagon_bale_overlap' && !carried.has(e.baleId));
+            e.type === 'wagon_bale_overlap' && wagon.carriedBales.indexOf(e.baleId) === -1);
         if (!overlap) return;
 
-        const bale = world.bales.find(b => b.id === overlap.baleId);
+        const bale = world.balesById.get(overlap.baleId);
         if (!bale || !bale.visible) return;
         bale.visible = false;
         wagon.carriedBales.push(bale.id);
@@ -38,7 +37,7 @@ export class InventorySystem {
         const side  = 2.0;
 
         for (let i = 0; i < ids.length; i++) {
-            const bale = world.bales.find(b => b.id === ids[i]);
+            const bale = world.balesById.get(ids[i]);
             if (!bale) continue;
             const lateral = i - (ids.length - 1) / 2;
             bale.position = {

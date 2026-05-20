@@ -10,6 +10,7 @@ import { FlowerView } from './render/views/FlowerView.js';
 import { RockView } from './render/views/RockView.js';
 import { HayBaleView } from './render/views/HayBaleView.js';
 import { BarnView } from './render/views/BarnView.js';
+import { ArrowView } from './render/views/ArrowView.js';
 import { InputState } from './controls/InputState.js';
 import { chunkOf, chunkChebyshev } from './world/chunks.js';
 
@@ -42,6 +43,7 @@ export class MyScene extends CGFscene {
             rock:    new RockView(this, CONFIG.rocks),
             bale:    new HayBaleView(this, CONFIG.bales),
             barn:    new BarnView(this, CONFIG.barn),
+            arrow:   new ArrowView(this, CONFIG.arrow),
         };
 
         this.displayAxis = true;
@@ -232,7 +234,7 @@ export class MyScene extends CGFscene {
         const baleR = this.views.bale.radius;
         for (let i = 0; i < w.wagon.carriedBales.length; i++) {
             const id = w.wagon.carriedBales[i];
-            const bale = w.bales.find(b => b.id === id);
+            const bale = w.balesById.get(id);
             if (!bale) continue;
             this.pushMatrix();
             this.translate(
@@ -243,6 +245,14 @@ export class MyScene extends CGFscene {
             this.rotate(w.wagon.headingRad, 0, 1, 0);
             this.views.bale.render(bale, this);
             this.popMatrix();
+        }
+
+        const targetId = w.runState.arrowTargetBaleId;
+        if (targetId !== null && w.runState.phase === 'playing') {
+            const targetBale = w.balesById.get(targetId);
+            if (targetBale) {
+                this.views.arrow.render(w.wagon.position, targetBale.position, this, this.t);
+            }
         }
     }
 }

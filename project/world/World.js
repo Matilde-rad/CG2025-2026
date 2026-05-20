@@ -25,6 +25,7 @@ export class World {
         w.flowers = w.flowerPatches.flatMap(patch => patch.flowers);
         w.rocks = layout.rocks.map(r => new Rock(r));
         w.bales = layout.bales.map(b => new HayBale(b));
+        w.balesById = new Map(w.bales.map(b => [b.id, b]));
         w.barn = new Barn(layout.barn);
         w.terrain = new Terrain(config.terrain);
         w.runState = new RunState();
