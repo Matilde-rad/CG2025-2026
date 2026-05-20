@@ -31,10 +31,6 @@ export class MyScene extends CGFscene {
 
         this.input = new InputState();
         this.game = new Game(CONFIG, PrairieLayout.seed(CONFIG));
-        loadHeightmap(CONFIG.terrain.heightmapPath, data => {
-            this.game.world.terrain.heightData = data;
-            this.views.deliveryRing.buildMesh(this.game.world.terrain, this.game.world.barn.position);
-        });
 
         this.axis = new CGFaxis(this);
         this.environment = new Environment(this, CONFIG.environment);
@@ -48,6 +44,11 @@ export class MyScene extends CGFscene {
             deliveryRing: new DeliveryRingView(this, CONFIG.barn),
             arrow:   new ArrowView(this, CONFIG.arrow),
         };
+
+        loadHeightmap(CONFIG.terrain.heightmapPath, data => {
+            this.game.world.terrain.heightData = data;
+            this.views.deliveryRing.buildMesh(this.game.world.terrain, this.game.world.barn.position);
+        });
 
         this.displayAxis = true;
         this.setUpdatePeriod(1000 / 60);
@@ -221,8 +222,8 @@ export class MyScene extends CGFscene {
         const barnY = w.terrain.heightAt(w.barn.position.x, w.barn.position.z);
 
         this.pushMatrix();
-        this.translate(w.barn.position.x, barnY + 0.05, w.barn.position.z);
-        this.views.deliveryRing.render(w.runState.inDeliveryZone, this);
+        this.translate(w.barn.position.x, barnY, w.barn.position.z);
+        this.views.deliveryRing.render(w.runState.inDeliveryZone);
         this.popMatrix();
 
         this.pushMatrix();

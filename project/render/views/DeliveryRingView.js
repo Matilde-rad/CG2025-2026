@@ -24,14 +24,14 @@ export class DeliveryRingView {
         const outer = this.cfg.deliveryZoneRadius;
         const inner = outer - this.cfg.ringWidth;
         const baseY = terrain.heightAt(barnPosition.x, barnPosition.z);
-        const lift  = this.cfg.ringLift ?? 0.05;
+        const lift  = this.cfg.ringLift;
         const yAt = (localX, localZ) =>
             terrain.heightAt(barnPosition.x + localX, barnPosition.z + localZ) - baseY + lift;
 
         this.ring = new MyRing(this.scene, inner, outer, this.cfg.ringSlices, yAt);
     }
 
-    render(active, scene) {
+    render(active) {
         if (!this.ring) return;
         const mat = active ? this.activeMaterial : this.idleMaterial;
         mat.apply();

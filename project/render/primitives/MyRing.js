@@ -1,7 +1,7 @@
 import { CGFobject } from '../../../lib/CGF.js';
 
 export class MyRing extends CGFobject {
-    constructor(scene, innerRadius, outerRadius, slices, yAt = null) {
+    constructor(scene, innerRadius, outerRadius, slices, yAt = () => 0) {
         super(scene);
         this.innerRadius = innerRadius;
         this.outerRadius = outerRadius;
@@ -15,7 +15,7 @@ export class MyRing extends CGFobject {
         this.indices  = [];
         this.normals  = [];
 
-        const yAt = this.yAt || (() => 0);
+        const yAt = this.yAt;
 
         for (let i = 0; i <= this.slices; i++) {
             const ang = (i / this.slices) * 2 * Math.PI;
