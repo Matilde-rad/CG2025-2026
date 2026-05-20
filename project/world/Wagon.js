@@ -6,5 +6,6 @@ export class Wagon {
         this.throttle = 0;
         this.steerInput = 0;
         this.distanceTravelled = 0;
+        this.carriedBales = [];
     }
 }

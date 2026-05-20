@@ -2,11 +2,11 @@ export const CONFIG = {
     wagon: {
         bodySlices: 16,
         bodyStacks: 16,
-        acceleration: 5,
+        acceleration: 10,
         drag: 0.5,
-        maxForward: 8,
+        maxForward: 5,
         maxReverse: 4,
-        steerRate: 1.5,
+        steerRate: 1.9,
         bodyHeightOffset: 1,
     },
     terrain: {
@@ -51,7 +51,7 @@ export const CONFIG = {
         minDistFromOrigin: 8,
     },
     bales: {
-        count: 6,
+        count: 10,
         radius: 0.8,
         minDistFromOrigin: 6,
     },
@@ -66,6 +66,12 @@ export const CONFIG = {
     },
     collision: {
         wagonRadius: 1.0,
+    },
+    inventory: {
+        capacity: 20,
+        pickupKey: 'KeyP',
+        dropKey: 'KeyL',
+        dropOffset: 3.0,
     },
     rng: {
         seed: 42,

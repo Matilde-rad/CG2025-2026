@@ -85,7 +85,7 @@ export class MyScene extends CGFscene {
         const keys = new Set(events.map(e => this._eventKey(e)));
         const last = this._activeEventKeys;
         for (const k of keys) {
-            if (!last || !last.has(k)) console.log('[collision enter]', k);
+            if (!last || !last.has(k)) console.log('[event]', k);
         }
         this._activeEventKeys = keys;
     }
@@ -93,6 +93,9 @@ export class MyScene extends CGFscene {
     _eventKey(e) {
         if (e.type === 'wagon_hit_rock')   return `wagon_hit_rock#${e.rockIndex}`;
         if (e.type === 'wagon_over_bale')  return `wagon_over_bale#${e.baleId}`;
+        if (e.type === 'bale_picked')      return `bale_picked#${e.baleId}`;
+        if (e.type === 'bales_dropped')    return `bales_dropped(${e.count})`;
+        if (e.type === 'input_edge')       return `input:${e.code}`;
         return e.type;
     }
 
@@ -167,5 +170,21 @@ export class MyScene extends CGFscene {
         this.rotate(w.wagon.headingRad, 0, 1, 0);
         this.views.wagon.render(w.wagon, this);
         this.popMatrix();
+        // TODO: Change this when we redo the wagon rendering 
+        const baleR = this.views.bale.radius;
+        for (let i = 0; i < w.wagon.carriedBales.length; i++) {
+            const id = w.wagon.carriedBales[i];
+            const bale = w.bales.find(b => b.id === id);
+            if (!bale) continue;
+            this.pushMatrix();
+            this.translate(
+                w.wagon.position.x,
+                w.wagon.position.y + 1.0 + i * 2.0 * baleR,
+                w.wagon.position.z
+            );
+            this.rotate(w.wagon.headingRad, 0, 1, 0);
+            this.views.bale.render(bale, this);
+            this.popMatrix();
+        }
     }
 }
