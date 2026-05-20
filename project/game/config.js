@@ -43,6 +43,15 @@ export const CONFIG = {
     flower: {
         numPetals: 6,
     },
+    rock: {
+        numRocks: 30,
+        texturePaths: [
+            'textures/rocks.png',
+            'textures/rocks2.png',
+        ],
+        shaderVert: 'shaders/rock.vert',
+        shaderFrag: 'shaders/rock.frag',
+    },
     rng: {
         seed: 42,
     },

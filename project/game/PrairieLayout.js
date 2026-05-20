@@ -49,9 +49,28 @@ export class PrairieLayout {
             });
         }
 
+        const rocks = [];
+        const numRocks = config.rock.numRocks;
+        for (let i = 0; i < numRocks; i++) {
+            rocks.push({
+                position: {
+                    x: (Math.random() - 0.5) * spread,
+                    y: 0,
+                    z: (Math.random() - 0.5) * spread
+                },
+                scale: {
+                    x: 0.2 + Math.random() * 0.5,
+                    y: 0.15 + Math.random() * 0.5,
+                    z: 0.2 + Math.random() * 0.5
+                },
+                rotation: Math.random() * Math.PI * 2,
+                textureIndex: Math.floor(Math.random() * config.rock.texturePaths.length)
+            });
+        }
+
         return {
             flowerPatches,
-            rocks: [],
+            rocks,
             bales: [],
         };
     }
