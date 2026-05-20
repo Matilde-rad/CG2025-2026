@@ -62,6 +62,11 @@ export const CONFIG = {
         depth: 12,
         radius: 7,
         deliveryZoneRadius: 12,
+        ringWidth: 0.6,
+        ringSlices: 64,
+        ringLift: 0.1,
+        ringIdleColor:   [0.85, 0.70, 0.15],
+        ringActiveColor: [0.20, 0.95, 0.30],
     },
     collision: {
         wagonRadius: 1.0,

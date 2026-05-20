@@ -10,6 +10,7 @@ import { FlowerView } from './render/views/FlowerView.js';
 import { RockView } from './render/views/RockView.js';
 import { HayBaleView } from './render/views/HayBaleView.js';
 import { BarnView } from './render/views/BarnView.js';
+import { DeliveryRingView } from './render/views/DeliveryRingView.js';
 import { ArrowView } from './render/views/ArrowView.js';
 import { InputState } from './controls/InputState.js';
 import { chunkOf, chunkChebyshev } from './world/chunks.js';
@@ -32,6 +33,7 @@ export class MyScene extends CGFscene {
         this.game = new Game(CONFIG, PrairieLayout.seed(CONFIG));
         loadHeightmap(CONFIG.terrain.heightmapPath, data => {
             this.game.world.terrain.heightData = data;
+            this.views.deliveryRing.buildMesh(this.game.world.terrain, this.game.world.barn.position);
         });
 
         this.axis = new CGFaxis(this);
@@ -43,6 +45,7 @@ export class MyScene extends CGFscene {
             rock:    new RockView(this, CONFIG.rocks),
             bale:    new HayBaleView(this, CONFIG.bales),
             barn:    new BarnView(this, CONFIG.barn),
+            deliveryRing: new DeliveryRingView(this, CONFIG.barn),
             arrow:   new ArrowView(this, CONFIG.arrow),
         };
 
@@ -215,12 +218,15 @@ export class MyScene extends CGFscene {
             this.popMatrix();
         }
 
+        const barnY = w.terrain.heightAt(w.barn.position.x, w.barn.position.z);
+
         this.pushMatrix();
-        this.translate(
-            w.barn.position.x,
-            w.terrain.heightAt(w.barn.position.x, w.barn.position.z),
-            w.barn.position.z
-        );
+        this.translate(w.barn.position.x, barnY + 0.05, w.barn.position.z);
+        this.views.deliveryRing.render(w.runState.inDeliveryZone, this);
+        this.popMatrix();
+
+        this.pushMatrix();
+        this.translate(w.barn.position.x, barnY, w.barn.position.z);
         this.rotate(w.barn.headingRad, 0, 1, 0);
         this.views.barn.render(w.barn, this);
         this.popMatrix();

@@ -6,7 +6,7 @@ export class DeliverySystem {
     tick(world, dt, input, events) {
         const wagon = world.wagon;
         if (wagon.carriedBales.length === 0) return;
-        if (!events.some(e => e.type === 'wagon_in_delivery_zone')) return;
+        if (!world.runState.inDeliveryZone) return;
 
         const count   = wagon.carriedBales.length;
         const hpGain  = count * this.cfg.hpPerBale;

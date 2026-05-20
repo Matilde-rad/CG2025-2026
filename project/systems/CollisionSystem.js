@@ -24,8 +24,7 @@ export class CollisionSystem {
             }
         }
 
-        if (distXZ(wagon.position, world.barn.position) < wR + world.barn.deliveryZoneRadius) {
-            events.push({ type: 'wagon_in_delivery_zone' });
-        }
+        world.runState.inDeliveryZone =
+            distXZ(wagon.position, world.barn.position) < wR + world.barn.deliveryZoneRadius;
     }
 }

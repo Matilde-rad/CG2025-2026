@@ -6,5 +6,6 @@ export class RunState {
         this.balesDelivered = 0;
         this.activeRockHits = new Set();
         this.arrowTargetBaleId = null;
+        this.inDeliveryZone = false;
     }
 }
