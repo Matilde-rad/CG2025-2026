@@ -48,6 +48,21 @@ export class MyScene extends CGFscene {
 
         this.t = 0;
         this._lastTime = null;
+
+        this.displayState = {
+            hp: 100,
+            balesDelivered: 0,
+            carrying: 0,
+            phase: 'playing',
+            restart: () => this.restart(),
+        };
+        this._overlayEl = document.getElementById('gameover-overlay');
+    }
+
+    restart() {
+        const oldHeightData = this.game.world.terrain.heightData;
+        this.game.reset(PrairieLayout.seed(this.game.config));
+        if (oldHeightData) this.game.world.terrain.heightData = oldHeightData;
     }
 
     initCameras() {
@@ -75,6 +90,20 @@ export class MyScene extends CGFscene {
 
         const events = this.game.tick(dt, this.input);
         this.handleEvents(events);
+        this._syncDisplay();
+    }
+
+    _syncDisplay() {
+        const rs = this.game.world.runState;
+        const w  = this.game.world.wagon;
+        const ds = this.displayState;
+        ds.hp = rs.hp;
+        ds.balesDelivered = rs.balesDelivered;
+        ds.carrying = w.carriedBales.length;
+        ds.phase = rs.phase;
+        if (this._overlayEl) {
+            this._overlayEl.classList.toggle('visible', rs.phase === 'gameover');
+        }
     }
 
     handleEvents(events) {
