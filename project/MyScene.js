@@ -7,6 +7,7 @@ import { loadHeightmap } from './scene/loadHeightmap.js';
 import { TerrainView } from './render/views/TerrainView.js';
 import { WagonView } from './render/views/WagonView.js';
 import { FlowerView } from './render/views/FlowerView.js';
+import { RockView } from './render/views/RockView.js';
 import { InputState } from './controls/InputState.js';
 
 export class MyScene extends CGFscene {
@@ -35,6 +36,7 @@ export class MyScene extends CGFscene {
             terrain: new TerrainView(this, CONFIG.terrain),
             wagon:   new WagonView(this, CONFIG.wagon),
             flower:  new FlowerView(this, CONFIG.flower),
+            rock:    new RockView(this, CONFIG.rock),
         };
 
         this.displayAxis = true;
@@ -107,6 +109,19 @@ export class MyScene extends CGFscene {
             this.views.flower.render(flower, this);
             this.popMatrix();
         }
+
+        this.views.rock.startRender(this);
+        for (const rock of w.rocks) {
+            this.pushMatrix();
+            this.translate(
+                rock.position.x,
+                w.terrain.heightAt(rock.position.x, rock.position.z),
+                rock.position.z
+            );
+            this.views.rock.render(rock, this);
+            this.popMatrix();
+        }
+        this.views.rock.stopRender(this);
 
         this.pushMatrix();
         this.translate(w.wagon.position.x, w.wagon.position.y, w.wagon.position.z);
