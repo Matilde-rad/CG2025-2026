@@ -54,10 +54,14 @@ export class MyScene extends CGFscene {
             score: 0,
             balesDelivered: 0,
             carrying: 0,
+            lastDamage: 0,
+            lastRestore: 0,
             phase: 'playing',
             restart: () => this.restart(),
         };
         this._overlayEl = document.getElementById('gameover-overlay');
+        this._damageFlashEl  = document.getElementById('damage-flash');
+        this._restoreFlashEl = document.getElementById('restore-flash');
     }
 
     restart() {
@@ -91,10 +95,10 @@ export class MyScene extends CGFscene {
 
         const events = this.game.tick(dt, this.input);
         this.handleEvents(events);
-        this._syncDisplay();
+        this._syncDisplay(dt, events);
     }
 
-    _syncDisplay() {
+    _syncDisplay(dt, events) {
         const rs = this.game.world.runState;
         const w  = this.game.world.wagon;
         const ds = this.displayState;
@@ -103,8 +107,23 @@ export class MyScene extends CGFscene {
         ds.balesDelivered = rs.balesDelivered;
         ds.carrying = w.carriedBales.length;
         ds.phase = rs.phase;
+
+        for (const e of events) {
+            if (e.type === 'wagon_hit_rock') ds.lastDamage  = Math.max(ds.lastDamage,  e.damage);
+            if (e.type === 'bale_delivered') ds.lastRestore = Math.max(ds.lastRestore, e.hpGained);
+        }
+        const decay = 30;
+        ds.lastDamage  = Math.max(0, ds.lastDamage  - decay * dt);
+        ds.lastRestore = Math.max(0, ds.lastRestore - decay * dt);
+
         if (this._overlayEl) {
             this._overlayEl.classList.toggle('visible', rs.phase === 'gameover');
+        }
+        if (this._damageFlashEl) {
+            this._damageFlashEl.style.opacity  = Math.min(1, ds.lastDamage  / 15);
+        }
+        if (this._restoreFlashEl) {
+            this._restoreFlashEl.style.opacity = Math.min(1, ds.lastRestore / 30);
         }
     }
 

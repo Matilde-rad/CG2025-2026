@@ -13,6 +13,8 @@ export class MyInterface extends CGFinterface {
         const status = this.gui.addFolder('Status');
         status.add(ds, 'score').listen().name('Score (s)');
         status.add(ds, 'hp', 0, 100).step(1).listen().name('HP');
+        status.add(ds, 'lastDamage',  0, 15).step(0.1).listen().name('Damage flash');
+        status.add(ds, 'lastRestore', 0, 50).step(0.1).listen().name('Restore flash');
         status.add(ds, 'carrying', 0, 20).step(1).listen().name('Carrying');
         status.add(ds, 'balesDelivered').listen().name('Delivered');
         status.add(ds, 'phase').listen().name('Phase');
