@@ -6,6 +6,7 @@ import { Environment } from './scene/Environment.js';
 import { loadHeightmap } from './scene/loadHeightmap.js';
 import { TerrainView } from './render/views/TerrainView.js';
 import { WagonView } from './render/views/WagonView.js';
+import { WheelView } from './render/views/WheelView.js';
 import { FlowerView } from './render/views/FlowerView.js';
 import { RockView } from './render/views/RockView.js';
 import { HayBaleView } from './render/views/HayBaleView.js';
@@ -36,7 +37,8 @@ export class MyScene extends CGFscene {
         this.environment = new Environment(this, CONFIG.environment);
         this.views = {
             terrain: new TerrainView(this, CONFIG.terrain),
-            wagon:   new WagonView(this, CONFIG.wagon),
+            wagon:   new WagonView(this, CONFIG.wagon ?? {}),
+            wheel:   new WheelView(this, CONFIG.wheel ?? {}),
             flower:  new FlowerView(this, CONFIG.flower),
             rock:    new RockView(this, CONFIG.rocks),
             bale:    new HayBaleView(this, CONFIG.bales),
@@ -235,11 +237,19 @@ export class MyScene extends CGFscene {
         this.rotate(w.barn.headingRad, 0, 1, 0);
         this.views.barn.render(w.barn, this);
         this.popMatrix();
-
+      
         this.pushMatrix();
         this.translate(w.wagon.position.x, w.wagon.position.y, w.wagon.position.z);
         this.rotate(w.wagon.headingRad, 0, 1, 0);
         this.views.wagon.render(w.wagon, this);
+        this.popMatrix();
+
+        const wheelX = 5, wheelZ = 5;
+        const wheelY = w.terrain.heightAt(wheelX, wheelZ);
+        this.pushMatrix();
+        this.translate(wheelX, wheelY + this.views.wheel.outerRadius, wheelZ);
+        this.rotate(Math.PI / 2, 1, 0, 0);
+        this.views.wheel.render(null, this);
         this.popMatrix();
         // TODO: Change this when we redo the wagon rendering 
         const baleR = this.views.bale.radius;
