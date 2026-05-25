@@ -8,16 +8,28 @@ export class WheelRim {
         this.outerRadius = config.outerRadius ?? 1.0;
         this.width       = config.ringWidth   ?? 0.15;
 
-        const slices = config.rimSlices ?? 32;
-        this.cap   = new MyRing(scene, this.innerRadius, this.outerRadius, slices);
-        this.outer = new MyCylinder(scene, this.outerRadius, slices);
-        this.inner = new MyCylinder(scene, this.innerRadius, slices, true);
+        const slices  = config.rimSlices ?? 32;
+        const density = config.textureDensity ?? 1;
+        const avgR    = (this.innerRadius + this.outerRadius) / 2;
+        const uCap    = Math.max(1, Math.round(density * 2 * Math.PI * avgR));
+        const vCap    = Math.max(1, density * (this.outerRadius - this.innerRadius));
+        const uOuter  = Math.max(1, Math.round(density * 2 * Math.PI * this.outerRadius));
+        const uInner  = Math.max(1, Math.round(density * 2 * Math.PI * this.innerRadius));
+        const vBand   = Math.max(1, density * this.width);
+
+        this.cap   = new MyRing(scene, this.innerRadius, this.outerRadius, slices, undefined, uCap, vCap);
+        this.outer = new MyCylinder(scene, this.outerRadius, slices, false, uOuter, vBand);
+        this.inner = new MyCylinder(scene, this.innerRadius, slices, true,  uInner, vBand);
 
         this.material = new CGFappearance(scene);
-        this.material.setAmbient(0.25, 0.15, 0.08, 1);
-        this.material.setDiffuse(0.55, 0.35, 0.18, 1);
+        this.material.setAmbient(0.4, 0.4, 0.4, 1);
+        this.material.setDiffuse(0.9, 0.9, 0.9, 1);
         this.material.setSpecular(0.1, 0.08, 0.05, 1);
         this.material.setShininess(8);
+        if (config.woodTexture) {
+            this.material.loadTexture(config.woodTexture);
+            this.material.setTextureWrap('REPEAT', 'REPEAT');
+        }
     }
 
     render(scene) {

@@ -1,19 +1,22 @@
 import { CGFobject } from '../../../lib/CGF.js';
 
 export class MyRing extends CGFobject {
-    constructor(scene, innerRadius, outerRadius, slices, yAt = () => 0) {
+    constructor(scene, innerRadius, outerRadius, slices, yAt = () => 0, uRepeat = 1, vRepeat = 1) {
         super(scene);
         this.innerRadius = innerRadius;
         this.outerRadius = outerRadius;
         this.slices = slices;
         this.yAt = yAt;
+        this.uRepeat = uRepeat;
+        this.vRepeat = vRepeat;
         this.initBuffers();
     }
 
     initBuffers() {
-        this.vertices = [];
-        this.indices  = [];
-        this.normals  = [];
+        this.vertices  = [];
+        this.indices   = [];
+        this.normals   = [];
+        this.texCoords = [];
 
         const yAt = this.yAt;
 
@@ -27,6 +30,9 @@ export class MyRing extends CGFobject {
             this.vertices.push(xo, yAt(xo, zo), zo);
             this.normals.push(0, 1, 0);
             this.normals.push(0, 1, 0);
+            const u = (i / this.slices) * this.uRepeat;
+            this.texCoords.push(u, 0);
+            this.texCoords.push(u, this.vRepeat);
         }
 
         for (let i = 0; i < this.slices; i++) {

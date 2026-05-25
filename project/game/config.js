@@ -21,6 +21,9 @@ export const CONFIG = {
         ringWidth: 0.3,
         tireThickness: 0.05,
         tireWidth: 0.20,
+        woodTexture:  'textures/wood_peeling_paint_weathered_1k/textures/wood_peeling_paint_weathered_diff_1k.jpg',
+        metalTexture: 'textures/rust_coarse_01_1k/textures/rust_coarse_01_diff_1k.jpg',
+        textureDensity: 1,
     },
     terrain: {
         size: 200,

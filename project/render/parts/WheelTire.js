@@ -9,15 +9,26 @@ export class WheelTire {
         this.outerRadius  = innerRadius + thickness;
         this.width        = config.tireWidth ?? (config.ringWidth ?? 0.15);
 
-        const slices = config.rimSlices ?? 32;
-        this.side  = new MyRing(scene, innerRadius, this.outerRadius, slices);
-        this.outer = new MyCylinder(scene, this.outerRadius, slices);
+        const slices  = config.rimSlices ?? 32;
+        const density = config.textureDensity ?? 3;
+        const avgR    = (innerRadius + this.outerRadius) / 2;
+        const uSide   = Math.max(1, Math.round(density * 2 * Math.PI * avgR));
+        const vSide   = Math.max(1, density * thickness);
+        const uBand   = Math.max(1, Math.round(density * 2 * Math.PI * this.outerRadius));
+        const vBand   = Math.max(1, density * this.width);
+
+        this.side  = new MyRing(scene, innerRadius, this.outerRadius, slices, undefined, uSide, vSide);
+        this.outer = new MyCylinder(scene, this.outerRadius, slices, false, uBand, vBand);
 
         this.material = new CGFappearance(scene);
-        this.material.setAmbient(0.12, 0.12, 0.13, 1);
-        this.material.setDiffuse(0.30, 0.30, 0.33, 1);
-        this.material.setSpecular(0.7, 0.7, 0.75, 1);
-        this.material.setShininess(60);
+        this.material.setAmbient(0.4, 0.4, 0.4, 1);
+        this.material.setDiffuse(0.9, 0.9, 0.9, 1);
+        this.material.setSpecular(0.5, 0.5, 0.5, 1);
+        this.material.setShininess(40);
+        if (config.metalTexture) {
+            this.material.loadTexture(config.metalTexture);
+            this.material.setTextureWrap('REPEAT', 'REPEAT');
+        }
     }
 
     render(scene) {
