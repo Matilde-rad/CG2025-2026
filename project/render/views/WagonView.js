@@ -1,19 +1,88 @@
 import { CGFappearance } from '../../../lib/CGF.js';
-import { MySphere } from '../primitives/MySphere.js';
+import { MyCylinder } from '../primitives/MyCylinder.js';
+import { AxleView } from './AxleView.js';
 
 export class WagonView {
-    constructor(scene, config) {
-        this.body = new MySphere(scene, config.bodySlices, config.bodyStacks);
+    constructor(scene, config, axleConfig, wheelConfig) {
+        const chassisCfg   = config.chassis ?? {};
+        this.chassisLength = chassisCfg.length ?? 3.0;
+        this.chassisRadius = chassisCfg.radius ?? 0.1;
+        const chassisSlices = chassisCfg.slices ?? 16;
 
-        this.material = new CGFappearance(scene);
-        this.material.setAmbient(0.3, 0.5, 0.9, 1);
-        this.material.setDiffuse(0.4, 0.6, 1.0, 1);
-        this.material.setSpecular(0.8, 0.8, 0.9, 1);
-        this.material.setShininess(50);
+        const density = wheelConfig?.textureDensity ?? 1;
+        const uRepeat = Math.max(1, Math.round(density * 2 * Math.PI * this.chassisRadius));
+        const vRepeat = Math.max(1, density * this.chassisLength);
+        this.chassis = new MyCylinder(scene, this.chassisRadius, chassisSlices, false, uRepeat, vRepeat);
+
+        this.axle        = new AxleView(scene, axleConfig, wheelConfig);
+        this.axleLength  = this.axle.length;
+        this.outerRadius = this.axle.outerRadius;
+
+        this.chassisMaterial = new CGFappearance(scene);
+        this.chassisMaterial.setAmbient(0.4, 0.4, 0.4, 1);
+        this.chassisMaterial.setDiffuse(0.9, 0.9, 0.9, 1);
+        this.chassisMaterial.setSpecular(0.5, 0.5, 0.5, 1);
+        this.chassisMaterial.setShininess(40);
+        if (chassisCfg.texture) {
+            this.chassisMaterial.loadTexture(chassisCfg.texture);
+            this.chassisMaterial.setTextureWrap('REPEAT', 'REPEAT');
+        }
     }
 
-    render(wagon, scene) {
-        this.material.apply();
-        this.body.display();
+    _terrainPose(wagon, terrain) {
+        const W = this.chassisLength, L = this.axleLength, R = this.outerRadius;
+        const cosH = Math.cos(wagon.headingRad), sinH = Math.sin(wagon.headingRad);
+        const px = wagon.position.x, pz = wagon.position.z;
+        const halfW = W / 2, halfL = L / 2;
+
+        const heights = [
+            [+halfL * cosH - halfW * sinH, -halfL * sinH - halfW * cosH],
+            [-halfL * cosH - halfW * sinH, +halfL * sinH - halfW * cosH],
+            [+halfL * cosH + halfW * sinH, -halfL * sinH + halfW * cosH],
+            [-halfL * cosH + halfW * sinH, +halfL * sinH + halfW * cosH],
+        ].map(([dx, dz]) => terrain.heightAt(px + dx, pz + dz));
+        const [hA1, hA2, hB1, hB2] = heights;
+
+        return {
+            yC:    (hA1 + hA2 + hB1 + hB2) / 4 + R,
+            pitch: Math.atan2(hA1 + hA2 - hB1 - hB2, 2 * W),
+            roll:  Math.atan2(hA2 + hB2 - hA1 - hB1, 2 * L),
+        };
+    }
+
+    render(wagon, terrain, scene) {
+        const pose = this._terrainPose(wagon, terrain);
+
+        scene.pushMatrix();
+        scene.translate(wagon.position.x, pose.yC, wagon.position.z);
+        scene.rotate(wagon.headingRad, 0, 1, 0);
+        scene.rotate(Math.PI / 2, 0, 1, 0);
+        scene.rotate(Math.PI / 2, 1, 0, 0);
+        scene.rotate(pose.pitch, 0, 1, 0);
+        scene.rotate(pose.roll, 1, 0, 0);
+        this._renderLocal(wagon, scene);
+        scene.popMatrix();
+    }
+
+    _renderLocal(wagon, scene) {
+        const half = this.chassisLength / 2;
+
+        this.chassisMaterial.apply();
+        scene.pushMatrix();
+        scene.translate(-half, 0, 0);
+        scene.rotate(-Math.PI / 2, 0, 0, 1);
+        scene.scale(1, this.chassisLength, 1);
+        this.chassis.display();
+        scene.popMatrix();
+
+        scene.pushMatrix();
+        scene.translate(half, 0, 0);
+        this.axle.render(wagon, scene);
+        scene.popMatrix();
+
+        scene.pushMatrix();
+        scene.translate(-half, 0, 0);
+        this.axle.render(wagon, scene);
+        scene.popMatrix();
     }
 }
