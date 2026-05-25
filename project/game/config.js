@@ -30,6 +30,13 @@ export const CONFIG = {
             textureDensity: 0.2,
             texture: 'textures/wood_peeling_paint_weathered_1k/textures/wood_peeling_paint_weathered_diff_1k.jpg',
         },
+        seat: {
+            length: 1.5,
+            width: 5.0,
+            height: 1.0,
+            textureDensity: 1,
+            texture: 'textures/wood_peeling_paint_weathered_1k/textures/wood_peeling_paint_weathered_diff_1k.jpg',
+        },
     },
     wheel: {
         outerRadius: 2.4,

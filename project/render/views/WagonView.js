@@ -3,6 +3,7 @@ import { MyCylinder } from '../primitives/MyCylinder.js';
 import { AxleView } from './AxleView.js';
 import { WagonBed } from '../parts/WagonBed.js';
 import { WagonTongue } from '../parts/WagonTongue.js';
+import { WagonSeat } from '../parts/WagonSeat.js';
 
 export class WagonView {
     constructor(scene, config, axleConfig, wheelConfig) {
@@ -22,6 +23,7 @@ export class WagonView {
 
         this.bed    = new WagonBed(scene, config.bed ?? {});
         this.tongue = new WagonTongue(scene, config.tongue ?? {});
+        this.seat   = new WagonSeat(scene, config.seat ?? {});
 
         this.chassisMaterial = new CGFappearance(scene);
         this.chassisMaterial.setAmbient(0.4, 0.4, 0.4, 1);
@@ -95,6 +97,13 @@ export class WagonView {
         scene.pushMatrix();
         scene.translate(-half, 0, 0);
         this.tongue.render(scene);
+        scene.popMatrix();
+
+        const seatX = -this.bed.length / 2 + this.seat.length / 2;
+        const seatZ = -(this.bed.zOffset + this.bed.height);
+        scene.pushMatrix();
+        scene.translate(seatX, 0, seatZ);
+        this.seat.render(scene);
         scene.popMatrix();
     }
 }
