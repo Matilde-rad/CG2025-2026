@@ -9,9 +9,17 @@ export const CONFIG = {
         bodyHeightOffset: 1,
         chassis: {
             length: 10.0,
-            radius: 0.1,
+            radius: 0.4,
             slices: 16,
             texture: 'textures/rust_coarse_01_1k/textures/rust_coarse_01_diff_1k.jpg',
+        },
+        bed: {
+            length: 15.0,
+            width: 6,
+            height: 3,
+            zOffset: 0.5,
+            textureDensity: 0.3,
+            texture: 'textures/wood_peeling_paint_weathered_1k/textures/wood_peeling_paint_weathered_diff_1k.jpg',
         },
     },
     wheel: {
@@ -32,7 +40,7 @@ export const CONFIG = {
         textureDensity: 1,
     },
     axle: {
-        length: 10,
+        length: 8,
         radius: 0.08,
         slices: 16,
         metalTexture: 'textures/rust_coarse_01_1k/textures/rust_coarse_01_diff_1k.jpg',
