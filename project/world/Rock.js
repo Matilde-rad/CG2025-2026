@@ -1,8 +1,8 @@
 export class Rock {
-    constructor({ position, scale, rotation, textureIndex = 0 }) {
+    constructor({ position, radius = 1, variant = 0, rotation = 0 }) {
         this.position = position;
-        this.scale = scale;
+        this.radius = radius;
+        this.variant = variant;
         this.rotation = rotation;
-        this.textureIndex = textureIndex;
     }
 }

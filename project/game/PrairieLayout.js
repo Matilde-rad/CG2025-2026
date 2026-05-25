@@ -49,29 +49,58 @@ export class PrairieLayout {
             });
         }
 
-        const rocks = [];
-        const numRocks = config.rock.numRocks;
-        for (let i = 0; i < numRocks; i++) {
-            rocks.push({
-                position: {
-                    x: (Math.random() - 0.5) * spread,
-                    y: 0,
-                    z: (Math.random() - 0.5) * spread
-                },
-                scale: {
-                    x: 0.2 + Math.random() * 0.5,
-                    y: 0.15 + Math.random() * 0.5,
-                    z: 0.2 + Math.random() * 0.5
-                },
-                rotation: Math.random() * Math.PI * 2,
-                textureIndex: Math.floor(Math.random() * config.rock.texturePaths.length)
-            });
-        }
+        const rocks = PrairieLayout._scatterRocks(config, spread);
+        const bales = PrairieLayout._scatterBales(config, spread);
+        const barn = {
+            position: { ...config.barn.position },
+            headingRad: config.barn.headingRad,
+            radius: config.barn.radius,
+            deliveryZoneRadius: config.barn.deliveryZoneRadius,
+        };
 
         return {
             flowerPatches,
             rocks,
-            bales: [],
+            bales,
+            barn,
         };
+    }
+
+    static _scatterRocks(config, spread) {
+        const cfg = config.rocks;
+        const rocks = [];
+        for (let i = 0; i < cfg.count; i++) {
+            const { x, z } = PrairieLayout._randomPosAwayFromOrigin(spread, cfg.minDistFromOrigin);
+            rocks.push({
+                position: { x, y: 0, z },
+                radius: cfg.radiusMin + Math.random() * (cfg.radiusMax - cfg.radiusMin),
+                variant: Math.floor(Math.random() * cfg.variants),
+                rotation: Math.random() * Math.PI * 2,
+            });
+        }
+        return rocks;
+    }
+
+    static _scatterBales(config, spread) {
+        const cfg = config.bales;
+        const bales = [];
+        for (let i = 0; i < cfg.count; i++) {
+            const { x, z } = PrairieLayout._randomPosAwayFromOrigin(spread, cfg.minDistFromOrigin);
+            bales.push({
+                id: i,
+                position: { x, y: 0, z },
+                visible: true,
+            });
+        }
+        return bales;
+    }
+
+    static _randomPosAwayFromOrigin(spread, minDist) {
+        let x, z;
+        do {
+            x = (Math.random() - 0.5) * spread;
+            z = (Math.random() - 0.5) * spread;
+        } while (Math.hypot(x, z) < minDist);
+        return { x, z };
     }
 }

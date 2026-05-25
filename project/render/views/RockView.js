@@ -14,13 +14,13 @@ export class RockView {
     }
 
     render(rock, scene) {
-        const texture = this.textures[rock.textureIndex % this.textures.length];
+        const texture = this.textures[rock.variant % this.textures.length];
         texture.bind(0);
         this.shader.setUniformsValues({ uSampler: 0 });
 
         scene.pushMatrix();
         scene.rotate(rock.rotation, 0, 1, 0);
-        scene.scale(rock.scale.x, rock.scale.y, rock.scale.z);
+        scene.scale(rock.radius, rock.radius * 0.7, rock.radius);
         this.mesh.display();
         scene.popMatrix();
     }
