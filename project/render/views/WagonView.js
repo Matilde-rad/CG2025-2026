@@ -4,6 +4,7 @@ import { AxleView } from './AxleView.js';
 import { WagonBed } from '../parts/WagonBed.js';
 import { WagonTongue } from '../parts/WagonTongue.js';
 import { WagonSeat } from '../parts/WagonSeat.js';
+import { WagonBow } from '../parts/WagonBow.js';
 
 export class WagonView {
     constructor(scene, config, axleConfig, wheelConfig) {
@@ -24,6 +25,9 @@ export class WagonView {
         this.bed    = new WagonBed(scene, config.bed ?? {});
         this.tongue = new WagonTongue(scene, config.tongue ?? {});
         this.seat   = new WagonSeat(scene, config.seat ?? {});
+        this.bow    = new WagonBow(scene, config.bow ?? {});
+        this.bowCount  = config.bow?.count  ?? 5;
+        this.bowMargin = config.bow?.margin ?? 1.5;
 
         this.chassisMaterial = new CGFappearance(scene);
         this.chassisMaterial.setAmbient(0.4, 0.4, 0.4, 1);
@@ -99,11 +103,22 @@ export class WagonView {
         this.tongue.render(scene);
         scene.popMatrix();
 
+        const bedTopZ = -(this.bed.zOffset + this.bed.height);
+
         const seatX = -this.bed.length / 2 + this.seat.length / 2;
-        const seatZ = -(this.bed.zOffset + this.bed.height);
         scene.pushMatrix();
-        scene.translate(seatX, 0, seatZ);
+        scene.translate(seatX, 0, bedTopZ);
         this.seat.render(scene);
         scene.popMatrix();
+
+        const span = this.bed.length - 2 * this.bowMargin;
+        const step = this.bowCount > 1 ? span / (this.bowCount - 1) : 0;
+        const startX = -span / 2;
+        for (let i = 0; i < this.bowCount; i++) {
+            scene.pushMatrix();
+            scene.translate(startX + i * step, 0, bedTopZ);
+            this.bow.render(scene);
+            scene.popMatrix();
+        }
     }
 }
