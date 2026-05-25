@@ -2,6 +2,7 @@ import { CGFappearance } from '../../../lib/CGF.js';
 import { MyCylinder } from '../primitives/MyCylinder.js';
 import { AxleView } from './AxleView.js';
 import { WagonBed } from '../parts/WagonBed.js';
+import { WagonTongue } from '../parts/WagonTongue.js';
 
 export class WagonView {
     constructor(scene, config, axleConfig, wheelConfig) {
@@ -19,7 +20,8 @@ export class WagonView {
         this.axleLength  = this.axle.length;
         this.outerRadius = this.axle.outerRadius;
 
-        this.bed = new WagonBed(scene, config.bed ?? {});
+        this.bed    = new WagonBed(scene, config.bed ?? {});
+        this.tongue = new WagonTongue(scene, config.tongue ?? {});
 
         this.chassisMaterial = new CGFappearance(scene);
         this.chassisMaterial.setAmbient(0.4, 0.4, 0.4, 1);
@@ -89,5 +91,10 @@ export class WagonView {
         scene.popMatrix();
 
         this.bed.render(scene);
+
+        scene.pushMatrix();
+        scene.translate(-half, 0, 0);
+        this.tongue.render(scene);
+        scene.popMatrix();
     }
 }
