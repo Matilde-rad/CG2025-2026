@@ -1,0 +1,45 @@
+# MTL file - created by a modified js OBJExporter
+
+newmtl ShortHair
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pr 0.5
+Pds 1
+Pl 1
+Ka 1 1 1
+Kd 0.8412014842033386 0.4367004930973053 0.24686823785305023
+Ke 0 0 0
+
+newmtl LongHair
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pr 0.5
+Pds 1
+Pl 1
+Ka 1 1 1
+Kd 0.16794824600219727 0.07768592238426208 0.0489293672144413
+Ke 0 0 0
+
+newmtl WhiteHair
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pr 0.5
+Pds 1
+Pl 1
+Ka 1 1 1
+Kd 1 1 1
+Ke 0 0 0
+
+newmtl Material.001
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pr 0.5
+Pds 1
+Pl 1
+Ka 1 1 1
+Kd 0.4135746359825134 0.8000000715255737 0.3000536859035492
+Ke 0 0 0

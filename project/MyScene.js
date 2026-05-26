@@ -248,7 +248,8 @@ export class MyScene extends CGFscene {
         this.rotate(Math.PI / 2, 1, 0, 0);
         this.views.wheel.render(null, this);
         this.popMatrix();
-        // TODO: Change this when we redo the wagon rendering 
+
+        // TODO: Change this when we redo the wagon rendering
         const baleR = this.views.bale.radius;
         for (let i = 0; i < w.wagon.carriedBales.length; i++) {
             const id = w.wagon.carriedBales[i];

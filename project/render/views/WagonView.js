@@ -6,6 +6,7 @@ import { WagonTongue } from '../parts/WagonTongue.js';
 import { WagonSeat } from '../parts/WagonSeat.js';
 import { WagonBow } from '../parts/WagonBow.js';
 import { WagonCanopy } from '../parts/WagonCanopy.js';
+import { WagonHorse } from '../parts/WagonHorse.js';
 
 export class WagonView {
     constructor(scene, config, axleConfig, wheelConfig) {
@@ -34,6 +35,12 @@ export class WagonView {
         const canopyCfg = config.canopy ?? {};
         const canopyLength = this.bed.length - 2 * this.bowMargin;
         this.canopy = new WagonCanopy(scene, { ...canopyCfg, length: canopyLength }, this.bow);
+
+        const horseCfg = config.horse ?? {};
+        this.horse = new WagonHorse(scene, horseCfg);
+        this.horseCount          = horseCfg.count          ?? 2;
+        this.horseForwardSpacing = horseCfg.forwardSpacing ?? 5.0;
+        this.horseLateralSpacing = horseCfg.lateralSpacing ?? 2.5;
 
         this.chassisMaterial = new CGFappearance(scene);
         this.chassisMaterial.setAmbient(0.4, 0.4, 0.4, 1);
@@ -132,6 +139,20 @@ export class WagonView {
             scene.pushMatrix();
             scene.translate(startX + i * step, 0, bedTopZ);
             this.bow.render(scene);
+            scene.popMatrix();
+        }
+
+        // Horses are harnessed to the tongue, in front of the wagon (-X) on either
+        // side of the centerline. Z = outerRadius drops the feet to ground level
+        // (the chassis sits at Z=0 in wagon-local; +Z is down).
+        const horseGroundZ = this.outerRadius;
+        const horseX = -half - this.horseForwardSpacing;
+        for (let i = 0; i < this.horseCount; i++) {
+            const yIdx = this.horseCount === 1 ? 0 : i - (this.horseCount - 1) / 2;
+            const horseY = yIdx * this.horseLateralSpacing;
+            scene.pushMatrix();
+            scene.translate(horseX, horseY, horseGroundZ);
+            this.horse.render(scene);
             scene.popMatrix();
         }
     }

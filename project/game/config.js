@@ -22,7 +22,7 @@ export const CONFIG = {
             texture: 'textures/wood_peeling_paint_weathered_1k/textures/wood_peeling_paint_weathered_diff_1k.jpg',
         },
         tongue: {
-            length: 15.0,
+            length: 12.5,
             radius: 0.15,
             whippleLength: 7.0,
             whippleRadius: 0.2,
@@ -58,6 +58,21 @@ export const CONFIG = {
             capFront: false,
             textureDensity: 0.5,
             texture: null,
+        },
+        horse: {
+            model: 'textures/Horse/Horse.obj',
+            count: 2,
+            scale: 1.4,
+            feetOffset: 3.31,
+            yawRad: 0,
+            forwardSpacing: 10.0,
+            lateralSpacing: 5,
+            material: {
+                ambient:  [0.3, 0.2, 0.15, 1],
+                diffuse:  [0.6, 0.35, 0.2, 1],
+                specular: [0.1, 0.1, 0.1, 1],
+                shininess: 20,
+            },
         },
     },
     wheel: {
