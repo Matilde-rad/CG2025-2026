@@ -1,4 +1,5 @@
 import { CGFobject } from '../../../lib/CGF.js';
+import { teardropPoint, teardropTangent } from './teardropCurve.js';
 
 /**
  * https://mathworld.wolfram.com/TeardropCurve.html
@@ -57,21 +58,6 @@ export class MyTeardrop extends CGFobject {
         const sx = this.scaleX, sy = this.scaleY, mExp = this.m;
         const r = this.tubeRadius;
 
-        // For each value of t we need the curve point AND its tangent direction.
-        // The tangent comes from the derivative; for y(t) that's just product rule + chain rule
-        // applied to sin(t) · sin^m(t/2). Nothing fancy, just careful bookkeeping.
-        const path = (t) => {
-            const cs = Math.cos(t), sn = Math.sin(t);
-            const hs = Math.sin(t / 2), hc = Math.cos(t / 2);
-            const hsM   = Math.pow(hs, mExp);
-            const hsMm1 = hs > 0 ? Math.pow(hs, mExp - 1) : 0;  // careful: hs^(m-1) blows up when hs=0 and m<1
-            const px = sx * cs;
-            const py = sy * sn * hsM;
-            const dpx = -sx * sn;
-            const dpy = sy * (cs * hsM + sn * mExp * hsMm1 * hc * 0.5);
-            return { px, py, dpx, dpy };
-        };
-
         // Walk along the curve and lay down a ring of vertices at each step.
         // Each ring is a circle in the plane perpendicular to the curve's tangent.
         //
@@ -86,7 +72,8 @@ export class MyTeardrop extends CGFobject {
         for (let i = 0; i <= M; i++) {
             const tNorm = i / M;
             const t = tStart + tSpan * tNorm;
-            const { px, py, dpx, dpy } = path(t);
+            const { x: px, y: py } = teardropPoint(t, sx, sy, mExp);
+            const { dx: dpx, dy: dpy } = teardropTangent(t, sx, sy, mExp);
 
             // Normalize the tangent to unit length. If we ever land too close to the cusp
             // (shouldn't happen as long as cuspGap is set), the derivative collapses to zero,

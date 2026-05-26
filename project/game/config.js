@@ -42,7 +42,7 @@ export const CONFIG = {
             bowHeight: 8.0,
             bowWidth: 8.0,
             openingWidth: 6.0,
-            tubeRadius: 0.1,
+            tubeRadius: 0.2,
             cuspSharpness: 0.5,
             extraSink: 0,
             pathSlices: 64,
@@ -50,6 +50,14 @@ export const CONFIG = {
             margin: 1.5,
             textureDensity: 1,
             texture: 'textures/wood_peeling_paint_weathered_1k/textures/wood_peeling_paint_weathered_diff_1k.jpg',
+        },
+        canopy: {
+            lengthSlices: 16,
+            curveSlices: 64,
+            capBack: true,
+            capFront: false,
+            textureDensity: 0.5,
+            texture: null,
         },
     },
     wheel: {

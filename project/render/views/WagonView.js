@@ -5,6 +5,7 @@ import { WagonBed } from '../parts/WagonBed.js';
 import { WagonTongue } from '../parts/WagonTongue.js';
 import { WagonSeat } from '../parts/WagonSeat.js';
 import { WagonBow } from '../parts/WagonBow.js';
+import { WagonCanopy } from '../parts/WagonCanopy.js';
 
 export class WagonView {
     constructor(scene, config, axleConfig, wheelConfig) {
@@ -28,6 +29,11 @@ export class WagonView {
         this.bow    = new WagonBow(scene, config.bow ?? {});
         this.bowCount  = config.bow?.count  ?? 5;
         this.bowMargin = config.bow?.margin ?? 1.5;
+
+        // Canopy length spans from the front bow to the back bow.
+        const canopyCfg = config.canopy ?? {};
+        const canopyLength = this.bed.length - 2 * this.bowMargin;
+        this.canopy = new WagonCanopy(scene, { ...canopyCfg, length: canopyLength }, this.bow);
 
         this.chassisMaterial = new CGFappearance(scene);
         this.chassisMaterial.setAmbient(0.4, 0.4, 0.4, 1);
@@ -109,6 +115,14 @@ export class WagonView {
         scene.pushMatrix();
         scene.translate(seatX, 0, bedTopZ);
         this.seat.render(scene);
+        scene.popMatrix();
+
+        // Canopy first: the canopy surface coincides with the bow curve, so the bows
+        // need to be drawn AFTER the canopy to win Z-fighting under gl.LEQUAL — otherwise
+        // they vanish at viewing angles where their tube is edge-on to the camera.
+        scene.pushMatrix();
+        scene.translate(0, 0, bedTopZ);
+        this.canopy.render(scene);
         scene.popMatrix();
 
         const span = this.bed.length - 2 * this.bowMargin;

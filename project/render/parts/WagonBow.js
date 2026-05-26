@@ -2,78 +2,82 @@ import { CGFappearance } from '../../../lib/CGF.js';
 import { MyTeardrop } from '../primitives/MyTeardrop.js';
 
 /**
- * WagonBow: a horseshoe-shaped rib that arches over the wagon bed.
+ * A horseshoe-shaped wooden rib that arches over the wagon bed.
  *
- * Built from a single MyTeardrop primitive (closed teardrop curve with a swept tube).
- * The teardrop is "opened" by skipping a controlled arc near its cusp, leaving two
- * open endpoints that act as the bed-attachment points.
+ * Under the hood it's just one MyTeardrop. We take the closed teardrop curve and
+ * snip a small arc near the cusp, which leaves two open ends; those ends become
+ * the two points where the bow attaches to the bed. Tune how much we snip to get
+ * anything from "closed teardrop" (no opening) to "wide arch" (lots of opening).
  *
- * User-facing knobs and what we derive from them:
+ * What you set in the config:
+ *   bowHeight      total vertical extent of the bow (cusp end to rounded end)
+ *   bowWidth       widest horizontal span anywhere on the curve
+ *   openingWidth   horizontal span between the two attachment points (0 = closed)
+ *   cuspSharpness  the m exponent. Bigger means a sharper cusp / pointier shape.
+ *                  Smaller means more circle-like.
+ *   tubeRadius     thickness of the wooden rib itself
  *
- *   bowHeight     ── total vertical extent of the bow (cusp side to rounded side)
- *   bowWidth      ── widest horizontal span anywhere on the curve
- *   openingWidth  ── horizontal span at the bed attachment line (0 → closed; bowWidth → max)
- *   cuspSharpness ── teardrop exponent `m` (cusp pointiness; smaller = more circle-like)
- *   tubeRadius    ── thickness of the wooden rib
- *
- * Derived internally:
- *   scaleX     = bowHeight / 2                  (primitive's long-axis half-length)
- *   scaleY     = (bowWidth / 2) / yMax(m)       (primitive's width scale, normalizes max |y|)
- *   cuspGap    = solve sin(t)·sin^m(t/2) = (openingWidth/bowWidth)·yMax for t
- *                                               (how much arc to skip near the cusp)
- *   sinkOffset = scaleX · (1 - cos(cuspGap))    (pulls the cut endpoints down to wagon Z=0)
+ * What we figure out from those:
+ *   scaleX     bowHeight / 2 (matches the primitive's long-axis half-length)
+ *   scaleY     scaled so the curve's actual max width equals bowWidth
+ *   cuspGap    numerically solve sin(t)·sin^m(t/2) = (openingWidth/bowWidth)·yMax
+ *              That t value is how far past the cusp our curve needs to start.
+ *   sinkOffset scaleX · (1 - cos(cuspGap)). Lifts the snipped ends down to Z=0
+ *              so they sit exactly on the bed top after the render transforms.
  *
  * Coordinate convention in the wagon's local frame:
- *   +X = along chassis (forward/back)
- *   +Y = along axles  (left/right)
- *   +Z = downward (toward ground); −Z is "up" toward the sky
+ *   +X  along the chassis (forward / back)
+ *   +Y  along the axles (left / right)
+ *   +Z  downward toward the ground; -Z points up toward the sky
  *
- * The bow itself lives in a YZ plane (constant X for each bow), with the tube having
- * thickness in X. The render() method rotates the primitive's frame into this plane.
+ * Each bow lives in a YZ plane (one bow per X slot). The tube has a little
+ * thickness in X. The render() method rotates the primitive's natural XY-plane
+ * curve into this YZ plane and sinks it onto the bed.
  */
 export class WagonBow {
     constructor(scene, config) {
         this.bowHeight     = config.bowHeight     ?? 5.0;
         this.bowWidth      = config.bowWidth      ?? 6.0;
-        this.openingWidth  = config.openingWidth  ?? 0;        // 0 = closed teardrop
+        this.openingWidth  = config.openingWidth  ?? 0;        // 0 means closed teardrop
         this.tubeRadius    = config.tubeRadius    ?? 0.1;
         this.cuspSharpness = config.cuspSharpness ?? 1.0;
-        this.extraSink     = config.extraSink     ?? 0;        // extra burial beyond auto
+        this.extraSink     = config.extraSink     ?? 0;        // optional extra burial into the bed
 
         const pathSlices = config.pathSlices ?? 64;
         const tubeSlices = config.tubeSlices ?? 8;
         const density    = config.textureDensity ?? 1;
 
-        // Primitive X is the long axis (cusp at +scaleX, rounded at −scaleX).
-        // Total long-axis span = 2·scaleX, so scaleX = bowHeight/2.
+        // Primitive X is the long axis (cusp at +scaleX, rounded end at -scaleX).
+        // Total length along X is 2·scaleX, so split bowHeight in half.
         this.scaleX = this.bowHeight / 2;
 
-        // Primitive y peaks at `yMax · scaleY` (yMax depends on m). We want that peak
-        // to equal bowWidth/2, so we normalize: scaleY = (bowWidth/2) / yMax.
-        const yMax   = WagonBow._yMax(this.cuspSharpness);
-        const scaleY = (this.bowWidth / 2) / yMax;
+        // The primitive's y reaches a maximum of `yMax · scaleY` at some intermediate
+        // t (depends on m). We want that max to equal bowWidth/2, so divide it out.
+        const yMax  = WagonBow._yMax(this.cuspSharpness);
+        this.scaleY = (this.bowWidth / 2) / yMax;
 
-        // Find the parameter t* where the curve has y = openingWidth/2 (rising branch).
-        // Equation:  sin(t*) · sin^m(t*/2) = (openingWidth/bowWidth) · yMax
-        // Numerical search since this has no closed form for general m.
+        // To open the teardrop we want the curve to start at the y-value where
+        // y = openingWidth/2. So solve sin(t)·sin^m(t/2) = (openingWidth/bowWidth)·yMax
+        // for the smallest t. No closed-form solution for general m, so we just
+        // bisect-scan numerically.
         const targetF = Math.min(yMax, (this.openingWidth / this.bowWidth) * yMax);
         this.cuspGap  = WagonBow._solveT(targetF, this.cuspSharpness);
 
-        // After we cut at t*, the endpoint lies at primitive x = scaleX·cos(t*).
-        // After the constructor's translate(−scaleX, 0, 0) + rotate that maps primitive X
-        // to wagon Z, the endpoint sits at wagon Z = scaleX·(cos(t*) − 1) (negative, above
-        // the bed). We translate by +sinkOffset in wagon Z to bring it back down to Z=0.
+        // After snipping, the curve's endpoint sits at primitive x = scaleX·cos(t*).
+        // Once we apply render()'s translate(-scaleX) + rotate, that endpoint lands
+        // at wagon Z = scaleX·(cos(t*) - 1), which is negative (above bed top).
+        // To make it land exactly on the bed (Z=0), shift down by the same amount.
         this.sinkOffset = this.scaleX * (1 - Math.cos(this.cuspGap)) + this.extraSink;
 
-        // Texture tiling: estimate arc length so we get roughly square texels along
-        // the rib's length, matching the existing density convention.
-        const arcLen   = WagonBow._arcLength(this.scaleX, scaleY, this.cuspSharpness, 200);
+        // Texture tiling: estimate the rib's arc length and pick a u-repeat that gives
+        // roughly square texels, in line with the density convention used elsewhere.
+        const arcLen   = WagonBow._arcLength(this.scaleX, this.scaleY, this.cuspSharpness, 200);
         const tubeCirc = 2 * Math.PI * this.tubeRadius;
         const uRepeat = Math.max(1, Math.round(density * arcLen));
         const vRepeat = Math.max(1, Math.round(density * tubeCirc));
 
         this.teardrop = new MyTeardrop(
-            scene, this.scaleX, scaleY, this.cuspSharpness, this.tubeRadius,
+            scene, this.scaleX, this.scaleY, this.cuspSharpness, this.tubeRadius,
             pathSlices, tubeSlices, this.cuspGap, uRepeat, vRepeat,
         );
 
@@ -88,8 +92,9 @@ export class WagonBow {
         }
     }
 
-    // Numerically find max |sin(t)·sin^m(t/2)| over t ∈ [0, π]. Used to normalize scaleY
-    // so the user-facing bowWidth maps directly to the curve's actual maximum width.
+    // Find the biggest |sin(t)·sin^m(t/2)| over t in [0, π], by brute-force sampling.
+    // We use it to normalize scaleY so the user-facing bowWidth maps directly to the
+    // curve's actual max width.
     static _yMax(m) {
         let yMax = 0;
         for (let i = 0; i <= 200; i++) {
@@ -101,8 +106,8 @@ export class WagonBow {
     }
 
     // Solve f(t) = target for the smallest t in (0, π), where f(t) = sin(t)·sin^m(t/2).
-    // f rises monotonically from 0 to yMax on (0, t_peak), so the first crossing is the
-    // one we want (the rising branch near the cusp). Linear scan + interpolation.
+    // f rises from 0 up to yMax monotonically on (0, t_peak), so we just scan from
+    // t=0 forward and stop at the first crossing, refining with linear interpolation.
     static _solveT(target, m) {
         if (target <= 0) return 0;
         let prevT = 0, prevF = 0;
@@ -110,7 +115,7 @@ export class WagonBow {
             const t = Math.PI * i / 1000;
             const f = Math.sin(t) * Math.pow(Math.sin(t / 2), m);
             if (f >= target && prevF < target) {
-                // Linear interpolation between (prevT, prevF) and (t, f) to find where f=target
+                // Linear interpolate between the bracketing samples to find where f=target.
                 const frac = (target - prevF) / (f - prevF);
                 return prevT + (t - prevT) * frac;
             }
@@ -119,8 +124,8 @@ export class WagonBow {
         return 0;
     }
 
-    // Approximate the closed curve's total arc length by summing Euclidean distances
-    // between N sample points. Used only to compute texture u-repeat for even tiling.
+    // Rough arc length of the full closed curve by summing Euclidean distances
+    // between N sample points. Only used to size the texture u-repeat.
     static _arcLength(sx, sy, m, N) {
         let len = 0;
         let prevX = sx, prevY = 0;
@@ -136,21 +141,22 @@ export class WagonBow {
     }
 
     /**
-     * Transform pipeline (read bottom-up, last-pushed call is applied first to a vertex):
+     * The render transform reads bottom-up (the last scene call gets applied
+     * to vertices FIRST). Walking through:
      *
-     *   1. translate(−scaleX, 0, 0)
-     *      Shifts the cusp from primitive (scaleX, 0, 0) to the primitive origin.
+     *   1. translate(-scaleX, 0, 0)
+     *      Slides the cusp from primitive (scaleX, 0, 0) over to the origin.
      *
-     *   2. rotate(−π/2, Y)
-     *      Sends primitive +X → wagon +Z and primitive +Z → wagon −X.
-     *      Now the curve's long axis runs along wagon Z (vertical) and the tube's
-     *      thickness extends in wagon X (forward/back along the wagon).
+     *   2. rotate(-π/2, Y)
+     *      Spins the primitive's axes so:
+     *        primitive +X  becomes  wagon +Z (the long axis goes vertical),
+     *        primitive +Z  becomes  wagon -X (the tube's thickness now runs forward/back).
      *
      *   3. translate(0, 0, sinkOffset)
-     *      Buries the cut endpoints to land exactly at wagon Z = 0 (bed top).
+     *      Drops the snipped endpoints down to Z=0 so they land on the bed top.
      *
-     * WagonView additionally translates each bow to (X_position, 0, bedTopZ) in the
-     * wagon frame, placing one bow per slot along the bed length.
+     * WagonView then translates each bow to (X_i, 0, bedTopZ) to slot it into
+     * its position along the bed.
      */
     render(scene) {
         this.material.apply();
