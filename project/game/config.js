@@ -102,6 +102,25 @@ export const CONFIG = {
         size: 25,
         visibilityRange: 1,
     },
+    grass: {
+        // Dense green patches
+        patchCount:       20,
+        bladesPerPatch:   60,
+        patchRadius:      4.0,
+        bladeHeightMin:   0.25,
+        bladeHeightMax:   0.70,
+        // Dead/dry patches
+        dryPatchCount:    12,
+        dryBladesPerPatch: 45,
+        dryPatchRadius:   3.5,
+        dryBladeHeightMin: 0.20,
+        dryBladeHeightMax: 0.55,
+        // Wind shader
+        shaderVert:   'shaders/grasswind.vert',
+        shaderFrag:   'shaders/grasswind.frag',
+        windStrength: 0.35,
+        windSpeed:    2.0,
+    },
     arrow: {
         scale: 1.0,
         hover: 4.0,
