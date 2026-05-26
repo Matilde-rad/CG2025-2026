@@ -26,11 +26,12 @@ export class WagonView {
         this.frontAxle = new AxleView(scene, axleConfig, frontWheelCfg);
         this.rearAxle  = new AxleView(scene, axleConfig, rearWheelCfg);
         this.axleLength  = this.frontAxle.length;
-        // Body lift uses the larger of the two wheel radius so neither wheel
-        // sinks below ground. The smaller axle's wheels will float slightly on
-        // flat terrain, we don't model the pitch that asymmetric wheel sizes
-        // would create.
-        this.outerRadius = Math.max(this.frontAxle.outerRadius, this.rearAxle.outerRadius);
+        // Body lift matches the larger wheel. The smaller axle is then dropped
+        // by the radius difference (in +Z, which is down in wagon-local) so
+        // both wheel bottoms still meet the ground. Chassis stays level.
+        this.outerRadius     = Math.max(this.frontAxle.outerRadius, this.rearAxle.outerRadius);
+        this.frontAxleDrop   = this.outerRadius - this.frontAxle.outerRadius;
+        this.rearAxleDrop    = this.outerRadius - this.rearAxle.outerRadius;
 
         this.bed    = new WagonBed(scene, config.bed ?? {});
         this.tongue = new WagonTongue(scene, config.tongue ?? {});
@@ -109,7 +110,7 @@ export class WagonView {
 
         // Rear axle: locked to the body, no steering.
         scene.pushMatrix();
-        scene.translate(half, 0, 0);
+        scene.translate(half, 0, this.rearAxleDrop);
         this.rearAxle.render(wagon, scene);
         scene.popMatrix();
 
@@ -117,11 +118,16 @@ export class WagonView {
 
         // Front axle, tongue, and horses all pivot together around the front
         // axle position when steering. Wagon-local +Z is down, so rotating
-        // around Z spins the assembly around the vertical axis.
+        // around Z spins the assembly around the vertical axis. The tongue
+        // and horses stay at chassis level; only the axle itself drops to
+        // match the smaller wheel.
         scene.pushMatrix();
         scene.translate(-half, 0, 0);
         scene.rotate(-wagon.steeringAngle, 0, 0, 1);
+        scene.pushMatrix();
+        scene.translate(0, 0, this.frontAxleDrop);
         this.frontAxle.render(wagon, scene);
+        scene.popMatrix();
         this.tongue.render(scene);
         this._renderHorses(scene);
         scene.popMatrix();
