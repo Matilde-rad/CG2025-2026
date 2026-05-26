@@ -5,7 +5,8 @@ export const CONFIG = {
         acceleration: 20,
         drag: 1,
         maxForward: 10,
-        steerRate: 4,
+        maxSteerAngle: 0.45,
+        steerRate: 3.0,
         bodyHeightOffset: 1,
         chassis: {
             length: 10.0,
@@ -76,7 +77,7 @@ export const CONFIG = {
         },
     },
     wheel: {
-        outerRadius: 2.4,
+         outerRadius: 2.4,
         innerRadius: 2.0,
         hubRadius: 0.3,
         spokeCount: 8,
@@ -91,6 +92,16 @@ export const CONFIG = {
         woodTexture:  'textures/wood_peeling_paint_weathered_1k/textures/wood_peeling_paint_weathered_diff_1k.jpg',
         metalTexture: 'textures/rust_coarse_01_1k/textures/rust_coarse_01_diff_1k.jpg',
         textureDensity: 1,
+        front: {
+            outerRadius: 1.8,
+            innerRadius: 1.5,
+            hubRadius: 0.25,
+        },
+        rear: {
+            outerRadius: 2.4,
+            innerRadius: 2.0,
+            hubRadius: 0.3,
+        },
     },
     axle: {
         length: 8,

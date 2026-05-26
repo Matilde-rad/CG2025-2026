@@ -20,9 +20,17 @@ export class WagonView {
         const vRepeat = Math.max(1, density * this.chassisLength);
         this.chassis = new MyCylinder(scene, this.chassisRadius, chassisSlices, false, uRepeat, vRepeat);
 
-        this.axle        = new AxleView(scene, axleConfig, wheelConfig);
-        this.axleLength  = this.axle.length;
-        this.outerRadius = this.axle.outerRadius;
+        const wheelCfg = wheelConfig ?? {};
+        const frontWheelCfg = { ...wheelCfg, ...(wheelCfg.front ?? {}) };
+        const rearWheelCfg  = { ...wheelCfg, ...(wheelCfg.rear  ?? {}) };
+        this.frontAxle = new AxleView(scene, axleConfig, frontWheelCfg);
+        this.rearAxle  = new AxleView(scene, axleConfig, rearWheelCfg);
+        this.axleLength  = this.frontAxle.length;
+        // Body lift uses the larger of the two wheel radius so neither wheel
+        // sinks below ground. The smaller axle's wheels will float slightly on
+        // flat terrain, we don't model the pitch that asymmetric wheel sizes
+        // would create.
+        this.outerRadius = Math.max(this.frontAxle.outerRadius, this.rearAxle.outerRadius);
 
         this.bed    = new WagonBed(scene, config.bed ?? {});
         this.tongue = new WagonTongue(scene, config.tongue ?? {});
@@ -99,21 +107,23 @@ export class WagonView {
         this.chassis.display();
         scene.popMatrix();
 
+        // Rear axle: locked to the body, no steering.
         scene.pushMatrix();
         scene.translate(half, 0, 0);
-        this.axle.render(wagon, scene);
-        scene.popMatrix();
-
-        scene.pushMatrix();
-        scene.translate(-half, 0, 0);
-        this.axle.render(wagon, scene);
+        this.rearAxle.render(wagon, scene);
         scene.popMatrix();
 
         this.bed.render(scene);
 
+        // Front axle, tongue, and horses all pivot together around the front
+        // axle position when steering. Wagon-local +Z is down, so rotating
+        // around Z spins the assembly around the vertical axis.
         scene.pushMatrix();
         scene.translate(-half, 0, 0);
+        scene.rotate(-wagon.steeringAngle, 0, 0, 1);
+        this.frontAxle.render(wagon, scene);
         this.tongue.render(scene);
+        this._renderHorses(scene);
         scene.popMatrix();
 
         const bedTopZ = -(this.bed.zOffset + this.bed.height);
@@ -142,16 +152,18 @@ export class WagonView {
             scene.popMatrix();
         }
 
-        // Horses are harnessed to the tongue, in front of the wagon (-X) on either
-        // side of the centerline. Z = outerRadius drops the feet to ground level
-        // (the chassis sits at Z=0 in wagon-local; +Z is down).
+    }
+
+    // Called from inside the front-axle pivot, so the origin here is the
+    // pivot itself (already translated to -half, already rotated by steering).
+    // Horses sit forwardSpacing in front of the pivot, on the ground.
+    _renderHorses(scene) {
         const horseGroundZ = this.outerRadius;
-        const horseX = -half - this.horseForwardSpacing;
         for (let i = 0; i < this.horseCount; i++) {
             const yIdx = this.horseCount === 1 ? 0 : i - (this.horseCount - 1) / 2;
             const horseY = yIdx * this.horseLateralSpacing;
             scene.pushMatrix();
-            scene.translate(horseX, horseY, horseGroundZ);
+            scene.translate(-this.horseForwardSpacing, horseY, horseGroundZ);
             this.horse.render(scene);
             scene.popMatrix();
         }
