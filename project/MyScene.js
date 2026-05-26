@@ -239,7 +239,7 @@ export class MyScene extends CGFscene {
         this.views.barn.render(w.barn, this);
         this.popMatrix();
       
-        this.views.wagon.render(w.wagon, w.terrain, this);
+        this.views.wagon.render(w.wagon, w.terrain, this, this.views.bale, w.balesById);
 
         const wheelX = 5, wheelZ = 5;
         const wheelY = w.terrain.heightAt(wheelX, wheelZ);
@@ -248,23 +248,6 @@ export class MyScene extends CGFscene {
         this.rotate(Math.PI / 2, 1, 0, 0);
         this.views.wheel.render(null, this);
         this.popMatrix();
-
-        // TODO: Change this when we redo the wagon rendering
-        const baleR = this.views.bale.radius;
-        for (let i = 0; i < w.wagon.carriedBales.length; i++) {
-            const id = w.wagon.carriedBales[i];
-            const bale = w.balesById.get(id);
-            if (!bale) continue;
-            this.pushMatrix();
-            this.translate(
-                w.wagon.position.x,
-                w.wagon.position.y + 1.0 + i * 2.0 * baleR,
-                w.wagon.position.z
-            );
-            this.rotate(w.wagon.headingRad, 0, 1, 0);
-            this.views.bale.render(bale, this);
-            this.popMatrix();
-        }
 
         const targetId = w.runState.arrowTargetBaleId;
         if (targetId !== null && w.runState.phase === 'playing') {

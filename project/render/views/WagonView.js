@@ -83,7 +83,7 @@ export class WagonView {
         };
     }
 
-    render(wagon, terrain, scene) {
+    render(wagon, terrain, scene, baleView = null, balesById = null) {
         const pose = this._terrainPose(wagon, terrain);
 
         scene.pushMatrix();
@@ -94,6 +94,9 @@ export class WagonView {
         scene.rotate(pose.pitch, 0, 1, 0);
         scene.rotate(pose.roll, 1, 0, 0);
         this._renderLocal(wagon, scene);
+        if (baleView && balesById) {
+            this._renderCarriedBales(wagon, scene, baleView, balesById);
+        }
         scene.popMatrix();
     }
 
@@ -158,6 +161,30 @@ export class WagonView {
             scene.popMatrix();
         }
 
+    }
+
+    
+    _renderCarriedBales(wagon, scene, baleView, balesById) {
+        const n = wagon.carriedBales.length;
+        if (n === 0) return;
+
+        const bedTopZ = -(this.bed.zOffset + this.bed.height);
+        const baleR = baleView.radius;
+        const baleL = baleView.length;
+        const backX = this.bed.length / 2 - baleL / 2;  // bale center, clear of the back wall
+
+        for (let i = 0; i < n; i++) {
+            const bale = balesById.get(wagon.carriedBales[i]);
+            if (!bale) continue;
+            // Lay bales side-by-side along Y around the centerline.
+            const yIdx = n === 1 ? 0 : i - (n - 1) / 2;
+            const y = yIdx * 2 * baleR;
+            scene.pushMatrix();
+            scene.translate(backX, y, bedTopZ);
+            scene.rotate(-Math.PI / 2, 1, 0, 0);
+            baleView.render(bale, scene);
+            scene.popMatrix();
+        }
     }
 
     // Called from inside the front-axle pivot, so the origin here is the
