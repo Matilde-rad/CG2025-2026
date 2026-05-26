@@ -29,6 +29,9 @@ export class AxleView {
 
     render(entity, scene) {
         const half = this.length / 2;
+        // Rolling without slipping: arc length = radius × angle, so the wheel's
+        // spin angle is just the distance travelled divided by its radius.
+        const spinAngle = entity ? entity.distanceTravelled / this.outerRadius : 0;
 
         this.material.apply();
         scene.pushMatrix();
@@ -39,11 +42,13 @@ export class AxleView {
 
         scene.pushMatrix();
         scene.translate(0, -half, 0);
+        scene.rotate(spinAngle, 0, 1, 0);
         this.wheel.render(entity, scene);
         scene.popMatrix();
 
         scene.pushMatrix();
         scene.translate(0, half, 0);
+        scene.rotate(spinAngle, 0, 1, 0);
         this.wheel.render(entity, scene);
         scene.popMatrix();
     }
