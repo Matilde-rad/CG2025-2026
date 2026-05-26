@@ -108,6 +108,50 @@ export class MyScene extends CGFscene {
         const events = this.game.tick(dt, this.input);
         this.handleEvents(events);
         this._syncDisplay(dt, events);
+        this._updateCamera();
+    }
+
+    // Keep the focus on the wagon while leaving angle and zoom to the user.
+    // Each frame:
+    //   1. Translate the camera by the wagon's delta position (so it follows).
+    //   2. Rotate the camera-to-wagon offset by the wagon's delta heading
+    //      around the vertical axis through the wagon (so it swings with turns).
+    //   3. Re-aim at the wagon.
+    // Mouse orbit and zoom are preserved because we apply *deltas* — whatever
+    // offset the user set with the mouse just gets carried along.
+    _updateCamera() {
+        const cfg = CONFIG.camera;
+        const w   = this.game.world.wagon;
+
+        if (this._lastCamWagonPos !== undefined) {
+            const dx = w.position.x - this._lastCamWagonPos.x;
+            const dy = w.position.y - this._lastCamWagonPos.y;
+            const dz = w.position.z - this._lastCamWagonPos.z;
+            const cp = this.camera.position;
+            let nx = cp[0] + dx, ny = cp[1] + dy, nz = cp[2] + dz;
+
+            const dH = w.headingRad - this._lastCamWagonHeading;
+            if (dH !== 0) {
+                // Rotate (nx, nz) around the new wagon (x, z) by dH.
+                // Rotation matches kinematics' forward = (sin h, 0, cos h):
+                //   (x, z) → (x cos dH + z sin dH, -x sin dH + z cos dH)
+                const cosD = Math.cos(dH), sinD = Math.sin(dH);
+                const rx = nx - w.position.x;
+                const rz = nz - w.position.z;
+                nx = w.position.x + rx * cosD + rz * sinD;
+                nz = w.position.z - rx * sinD + rz * cosD;
+            }
+
+            this.camera.setPosition(vec3.fromValues(nx, ny, nz));
+        }
+        this._lastCamWagonPos     = { x: w.position.x, y: w.position.y, z: w.position.z };
+        this._lastCamWagonHeading = w.headingRad;
+
+        this.camera.setTarget(vec3.fromValues(
+            w.position.x,
+            w.position.y + cfg.targetLift,
+            w.position.z,
+        ));
     }
 
     _syncDisplay(dt, events) {
