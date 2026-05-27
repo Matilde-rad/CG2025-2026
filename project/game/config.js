@@ -208,17 +208,17 @@ export const CONFIG = {
     },
     grass: {
         // Dense green patches
-        patchCount:       20,
-        bladesPerPatch:   60,
-        patchRadius:      4.0,
-        bladeHeightMin:   0.25,
-        bladeHeightMax:   0.70,
+        patchCount:       100,
+        bladesPerPatch:   30,
+        patchRadius:      10.0,
+        bladeHeightMin:   0.75,
+        bladeHeightMax:   5,
         // Dead/dry patches
-        dryPatchCount:    12,
+        dryPatchCount:    100,
         dryBladesPerPatch: 45,
         dryPatchRadius:   3.5,
-        dryBladeHeightMin: 0.20,
-        dryBladeHeightMax: 0.55,
+        dryBladeHeightMin: 1,
+        dryBladeHeightMax: 5,
         // Wind shader
         shaderVert:   'shaders/grasswind.vert',
         shaderFrag:   'shaders/grasswind.frag',

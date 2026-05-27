@@ -11,12 +11,12 @@ export class RockView {
 
     startRender(scene) {
         scene.setActiveShader(this.shader);
+        this.shader.setUniformsValues({ uSampler: 0 });
     }
 
     render(rock, scene) {
         const texture = this.textures[rock.variant % this.textures.length];
         texture.bind(0);
-        this.shader.setUniformsValues({ uSampler: 0 });
 
         scene.pushMatrix();
         scene.rotate(rock.rotation, 0, 1, 0);

@@ -16,6 +16,10 @@ const PETAL_COLORS = [
 export class FlowerView {
     constructor(scene, config) {
         this.numPetals = config.numPetals;
+        this.petalAngles = Array.from(
+            { length: this.numPetals },
+            (_, i) => (2 * Math.PI * i) / this.numPetals,
+        );
         this.stem = new MyCylinder(scene, 0.05, 6);
         this.petal = new MyPetal(scene);
         this.center = new MySphere(scene, 8, 8);
@@ -45,10 +49,7 @@ export class FlowerView {
     render(flower, scene) {
         // Apply inclination spreading outward from patch center
         scene.pushMatrix();
-        // Calculate tilt axis perpendicular to radial direction
-        const tiltAxisX = -Math.sin(flower.inclineAngle);
-        const tiltAxisZ = Math.cos(flower.inclineAngle);
-        scene.rotate(-flower.inclineAmount, tiltAxisX, 0, tiltAxisZ);  // Tilt outward (negative to flip direction)
+        scene.rotate(-flower.inclineAmount, flower.tiltAxisX, 0, flower.tiltAxisZ);  // Tilt outward (negative to flip direction)
 
         // Render stem
         scene.pushMatrix();
@@ -63,9 +64,8 @@ export class FlowerView {
 
         const petalMat = this.petalMaterials[flower.colorIndex % this.petalMaterials.length];
         for (let i = 0; i < this.numPetals; i++) {
-            const angle = (2 * Math.PI * i) / this.numPetals;
             scene.pushMatrix();
-            scene.rotate(angle, 0, 1, 0);
+            scene.rotate(this.petalAngles[i], 0, 1, 0);
             scene.translate(0, -0.08, 0.08);
             scene.rotate(Math.PI / 3, 1, 0, 0);
             petalMat.apply();

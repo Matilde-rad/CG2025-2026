@@ -5,5 +5,7 @@ export class Flower {
         this.stemHeight = stemHeight;
         this.inclineAngle = inclineAngle;     // Direction to tilt (radians, Y-axis rotation)
         this.inclineAmount = inclineAmount;   // How much to tilt (radians)
+        this.tiltAxisX = -Math.sin(inclineAngle);
+        this.tiltAxisZ =  Math.cos(inclineAngle);
     }
 }

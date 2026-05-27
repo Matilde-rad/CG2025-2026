@@ -54,6 +54,7 @@ export class MyScene extends CGFscene {
             this.game.world.terrain.heightData = data;
             this.views.deliveryRing.buildMesh(this.game.world.terrain, this.game.world.barn.position);
             this.views.grass.buildBlades(this.game.world.terrain);
+            this._bakeGroundHeights();
         });
 
         this.displayAxis = true;
@@ -80,7 +81,21 @@ export class MyScene extends CGFscene {
     restart() {
         const oldHeightData = this.game.world.terrain.heightData;
         this.game.reset(PrairieLayout.seed(this.game.config));
-        if (oldHeightData) this.game.world.terrain.heightData = oldHeightData;
+        if (oldHeightData) {
+            this.game.world.terrain.heightData = oldHeightData;
+            this._bakeGroundHeights();
+        }
+    }
+
+    // Rocks, flowers, barn, and the demo wheel never move — bake their
+    // ground Y once instead of walking the heightmap every frame.
+    _bakeGroundHeights() {
+        const w = this.game.world;
+        const t = w.terrain;
+        for (const r of w.rocks)   r.groundY   = t.heightAt(r.position.x, r.position.z);
+        for (const f of w.flowers) f.groundY   = t.heightAt(f.position.x, f.position.z);
+        w.barn.groundY = t.heightAt(w.barn.position.x, w.barn.position.z);
+        this._sampleWheelY = t.heightAt(5, 5);
     }
 
     initCameras() {
@@ -236,11 +251,7 @@ export class MyScene extends CGFscene {
         this.views.rock.startRender(this);
         for (const rock of w.rocks) {
             this.pushMatrix();
-            this.translate(
-                rock.position.x,
-                w.terrain.heightAt(rock.position.x, rock.position.z),
-                rock.position.z
-            );
+            this.translate(rock.position.x, rock.groundY ?? 0, rock.position.z);
             this.views.rock.render(rock, this);
             this.popMatrix();
         }
@@ -248,11 +259,7 @@ export class MyScene extends CGFscene {
 
         for (const flower of w.flowers) {
             this.pushMatrix();
-            this.translate(
-                flower.position.x,
-                w.terrain.heightAt(flower.position.x, flower.position.z),
-                flower.position.z
-            );
+            this.translate(flower.position.x, flower.groundY ?? 0, flower.position.z);
             this.views.flower.render(flower, this);
             this.popMatrix();
         }
@@ -273,7 +280,7 @@ export class MyScene extends CGFscene {
             this.popMatrix();
         }
 
-        const barnY = w.terrain.heightAt(w.barn.position.x, w.barn.position.z);
+        const barnY = w.barn.groundY ?? 0;
 
         this.pushMatrix();
         this.translate(w.barn.position.x, barnY, w.barn.position.z);
@@ -289,7 +296,7 @@ export class MyScene extends CGFscene {
         this.views.wagon.render(w.wagon, w.terrain, this, this.views.bale, w.balesById);
 
         const wheelX = 5, wheelZ = 5;
-        const wheelY = w.terrain.heightAt(wheelX, wheelZ);
+        const wheelY = this._sampleWheelY ?? 0;
         this.pushMatrix();
         this.translate(wheelX, wheelY + this.views.wheel.outerRadius, wheelZ);
         this.rotate(Math.PI / 2, 1, 0, 0);

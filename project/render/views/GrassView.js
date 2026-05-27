@@ -1,40 +1,93 @@
-import { CGFshader } from '../../../lib/CGF.js';
-import { MyGrassBlade } from './MyGrassBlade.js';
+import { CGFobject, CGFshader } from '../../../lib/CGF.js';
+
+// One blade is a cross of two quads (each quad = 2 triangles). Local origin
+// is at the blade's base; tip is at y=1 before scaling.
+const BLADE_LOCAL_VERTS = [
+    [-0.06, 0,  0   ],
+    [ 0.06, 0,  0   ],
+    [ 0,    1,  0   ],
+    [ 0,    0, -0.06],
+    [ 0,    0,  0.06],
+    [ 0,    1,  0   ],
+];
+const BLADE_LOCAL_NORMALS = [
+    [0, 0, 1], [0, 0, 1], [0, 0, 1],
+    [1, 0, 0], [1, 0, 0], [1, 0, 0],
+];
+const BLADE_LOCAL_INDICES = [0, 1, 2,  1, 0, 2,  3, 4, 5,  4, 3, 5];
+
+// All blades of one color group baked into a single VBO. World positions
+// are pre-multiplied; per-blade phase and per-vertex height weight ride
+// along inside texCoord (the fragment shader doesn't sample a texture).
+class GrassFieldMesh extends CGFobject {
+    constructor(scene, blades) {
+        super(scene);
+        this._blades = blades;
+        this.initBuffers();
+    }
+
+    initBuffers() {
+        const verts = [], normals = [], texCoords = [], indices = [];
+        let baseIdx = 0;
+
+        //combining all of the blades into a single vbo
+        for (const b of this._blades) {
+            for (let vi = 0; vi < 6; vi++) {
+                const lv = BLADE_LOCAL_VERTS[vi];
+                const ln = BLADE_LOCAL_NORMALS[vi];
+                // correcting to world position
+                verts.push(
+                    b.x + lv[0],
+                    b.y + lv[1] * b.scaleY,
+                    b.z + lv[2],
+                );
+                normals.push(ln[0], ln[1], ln[2]);
+                texCoords.push(b.phase, lv[1]);   // .s = phase, .t = height weight
+            }
+            for (const i of BLADE_LOCAL_INDICES) indices.push(baseIdx + i);
+            baseIdx += 6;
+        }
+        this.vertices  = verts;
+        this.normals   = normals;
+        this.texCoords = texCoords;
+        this.indices   = indices;
+        this.primitiveType = this.scene.gl.TRIANGLES;
+        this.initGLBuffers();
+    }
+}
 
 export class GrassView {
     constructor(scene, config) {
-        this._cfg   = config;
-        this.blade  = new MyGrassBlade(scene);
-        this.shader = new CGFshader(scene.gl, config.shaderVert, config.shaderFrag);
-
-        this._u = {
+        this._scene  = scene;
+        this._cfg    = config;
+        this.shader  = new CGFshader(scene.gl, config.shaderVert, config.shaderFrag);
+        this._uFrame = {
             uTime:         0,
             uWindStrength: config.windStrength,
             uWindSpeed:    config.windSpeed,
-            uBladeX:       0,
-            uBladeZ:       0,
         };
-
-        this.greenBlades = [];
-        this.dryBlades   = [];
-        this._ready      = false;
+        this.greenMesh = null;
+        this.dryMesh   = null;
+        this._ready    = false;
     }
 
     buildBlades(terrain) {
         const cfg = this._cfg;
-        this.greenBlades = this._generatePatch(
+        const greenBlades = this._generatePatch(
             cfg.patchCount,    cfg.bladesPerPatch,
             cfg.patchRadius,   terrain,
             cfg.bladeHeightMin, cfg.bladeHeightMax
         );
-        this.dryBlades = this._generatePatch(
+        const dryBlades = this._generatePatch(
             cfg.dryPatchCount,  cfg.dryBladesPerPatch,
             cfg.dryPatchRadius, terrain,
             cfg.dryBladeHeightMin, cfg.dryBladeHeightMax
         );
-        this._ready = true;
+        this.greenMesh = new GrassFieldMesh(this._scene, greenBlades);
+        this.dryMesh   = new GrassFieldMesh(this._scene, dryBlades);
+        this._ready    = true;
         console.log('[GrassView] buildBlades done —',
-            this.greenBlades.length, 'green +', this.dryBlades.length, 'dry blades');
+            greenBlades.length, 'green +', dryBlades.length, 'dry blades (2 merged draws/frame)');
     }
 
     _generatePatch(patchCount, bladesPerPatch, patchRadius, terrain, hMin, hMax) {
@@ -51,6 +104,7 @@ export class GrassView {
                 blades.push({
                     x, y: terrain.heightAt(x, z), z,
                     scaleY: hMin + Math.random() * (hMax - hMin),
+                    phase: x * 0.15 + z * 0.05,
                 });
             }
         }
@@ -60,23 +114,11 @@ export class GrassView {
     render(scene, t) {
         if (!this._ready) return;
 
-        this._u.uTime = (t / 1000.0) % 628.318;
-
-        scene.setActiveShader(this.shader);
-        for (const b of this.greenBlades) this._drawBlade(scene, b);
-        for (const b of this.dryBlades)   this._drawBlade(scene, b);
+        this._uFrame.uTime = (t / 1000.0) % 628.318;
+        scene.setActiveShaderSimple(this.shader);
+        this.shader.setUniformsValues(this._uFrame);
+        this.greenMesh.display();
+        this.dryMesh.display();
         scene.setActiveShader(scene.defaultShader);
-    }
-
-    _drawBlade(scene, b) {
-        this._u.uBladeX = b.x;
-        this._u.uBladeZ = b.z;
-        this.shader.setUniformsValues(this._u);
-
-        scene.pushMatrix();
-        scene.translate(b.x, b.y, b.z);
-        scene.scale(1, b.scaleY, 1);
-        this.blade.display();
-        scene.popMatrix();
     }
 }
