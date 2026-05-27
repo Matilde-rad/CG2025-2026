@@ -274,7 +274,7 @@ export class MyScene extends CGFscene {
             this.pushMatrix();
             this.translate(
                 bale.position.x,
-                w.terrain.heightAt(bale.position.x, bale.position.z),
+                w.terrain.heightAt(bale.position.x, bale.position.z) + this.views.bale.height / 2,
                 bale.position.z
             );
             this.views.bale.render(bale, this);
