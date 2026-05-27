@@ -4,9 +4,9 @@ export const CONFIG = {
         bodyStacks: 16,
         acceleration: 20,
         drag: 1,
-        maxForward: 10,
+        maxForward: 30,
         maxSteerAngle: 0.45,
-        steerRate: 3.0,
+        steerRate: 5.0,
         bodyHeightOffset: 1,
         chassis: {
             length: 10.0,
@@ -224,6 +224,21 @@ export const CONFIG = {
         shaderFrag:   'shaders/grasswind.frag',
         windStrength: 0.35,
         windSpeed:    2.0,
+    },
+    paths: {
+        width: 10,
+        lift: 0.1,
+        textureDensity: 0.1,
+        diffuseTexture: 'textures/brown_mud_dry_1k/brown_mud_dry_diff_1k.jpg',
+        nodeCount: 30,
+        nodeMinSeparation: 30,
+        spreadFraction: 1.0,
+        // Bend control: each MST edge gets pointsPerPath samples nudged
+        // sideways by noise, with a sin envelope to keep endpoints fixed.
+        pointsPerPath: 24,
+        noiseFreq: 0.015,
+        noiseAmplitude: 18,
+        amplitudePerLength: 0.2,
     },
     arrow: {
         scale: 1.0,

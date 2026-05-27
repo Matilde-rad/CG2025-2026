@@ -28,6 +28,7 @@ export class World {
         w.balesById = new Map(w.bales.map(b => [b.id, b]));
         w.barn = new Barn(layout.barn);
         w.terrain = new Terrain(config.terrain);
+        w.paths = layout.paths ?? [];
         w.runState = new RunState();
         return w;
     }

@@ -15,6 +15,7 @@ import { BarnView } from './render/views/BarnView.js';
 import { DeliveryRingView } from './render/views/DeliveryRingView.js';
 import { ArrowView } from './render/views/ArrowView.js';
 import { GrassView } from './render/views/GrassView.js';
+import { PathView } from './render/views/PathView.js';
 import { InputState } from './controls/InputState.js';
 import { chunkOf, chunkChebyshev } from './world/chunks.js';
 
@@ -48,12 +49,14 @@ export class MyScene extends CGFscene {
             deliveryRing: new DeliveryRingView(this, CONFIG.barn),
             arrow:   new ArrowView(this, CONFIG.arrow),
             grass:   new GrassView(this, CONFIG.grass),
+            path:    new PathView(this, CONFIG.paths),
         };
 
         loadHeightmap(CONFIG.terrain.heightmapPath, data => {
             this.game.world.terrain.heightData = data;
             this.views.deliveryRing.buildMesh(this.game.world.terrain, this.game.world.barn.position);
             this.views.grass.buildBlades(this.game.world.terrain);
+            this.views.path.buildMeshes(this.game.world.paths, this.game.world.terrain);
             this._bakeGroundHeights();
         });
 
@@ -83,6 +86,7 @@ export class MyScene extends CGFscene {
         this.game.reset(PrairieLayout.seed(this.game.config));
         if (oldHeightData) {
             this.game.world.terrain.heightData = oldHeightData;
+            this.views.path.buildMeshes(this.game.world.paths, this.game.world.terrain);
             this._bakeGroundHeights();
         }
     }
@@ -247,6 +251,7 @@ export class MyScene extends CGFscene {
 
         this.environment.render(this, this.t);
         this.views.terrain.render(w.terrain, this);
+        this.views.path.render(this);
 
         this.views.rock.startRender(this);
         for (const rock of w.rocks) {
