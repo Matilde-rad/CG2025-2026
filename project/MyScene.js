@@ -6,6 +6,8 @@ import { Environment } from './scene/Environment.js';
 import { loadHeightmap } from './scene/loadHeightmap.js';
 import { TerrainView } from './render/views/TerrainView.js';
 import { WagonView } from './render/views/WagonView.js';
+import { WheelView } from './render/views/WheelView.js';
+import { AxleView } from './render/views/AxleView.js';
 import { FlowerView } from './render/views/FlowerView.js';
 import { RockView } from './render/views/RockView.js';
 import { HayBaleView } from './render/views/HayBaleView.js';
@@ -37,7 +39,8 @@ export class MyScene extends CGFscene {
         this.environment = new Environment(this, CONFIG.environment);
         this.views = {
             terrain: new TerrainView(this, CONFIG.terrain),
-            wagon:   new WagonView(this, CONFIG.wagon),
+            wagon:   new WagonView(this, CONFIG.wagon, CONFIG.axle, CONFIG.wheel ?? {}),
+            wheel:   new WheelView(this, CONFIG.wheel ?? {}),
             flower:  new FlowerView(this, CONFIG.flower),
             rock:    new RockView(this, CONFIG.rocks),
             bale:    new HayBaleView(this, CONFIG.bales),
@@ -108,6 +111,50 @@ export class MyScene extends CGFscene {
         const events = this.game.tick(dt, this.input);
         this.handleEvents(events);
         this._syncDisplay(dt, events);
+        this._updateCamera();
+    }
+
+    // Keep the focus on the wagon while leaving angle and zoom to the user.
+    // Each frame:
+    //   1. Translate the camera by the wagon's delta position (so it follows).
+    //   2. Rotate the camera-to-wagon offset by the wagon's delta heading
+    //      around the vertical axis through the wagon (so it swings with turns).
+    //   3. Re-aim at the wagon.
+    // Mouse orbit and zoom are preserved because we apply *deltas* — whatever
+    // offset the user set with the mouse just gets carried along.
+    _updateCamera() {
+        const cfg = CONFIG.camera;
+        const w   = this.game.world.wagon;
+
+        if (this._lastCamWagonPos !== undefined) {
+            const dx = w.position.x - this._lastCamWagonPos.x;
+            const dy = w.position.y - this._lastCamWagonPos.y;
+            const dz = w.position.z - this._lastCamWagonPos.z;
+            const cp = this.camera.position;
+            let nx = cp[0] + dx, ny = cp[1] + dy, nz = cp[2] + dz;
+
+            const dH = w.headingRad - this._lastCamWagonHeading;
+            if (dH !== 0) {
+                // Rotate (nx, nz) around the new wagon (x, z) by dH.
+                // Rotation matches kinematics' forward = (sin h, 0, cos h):
+                //   (x, z) → (x cos dH + z sin dH, -x sin dH + z cos dH)
+                const cosD = Math.cos(dH), sinD = Math.sin(dH);
+                const rx = nx - w.position.x;
+                const rz = nz - w.position.z;
+                nx = w.position.x + rx * cosD + rz * sinD;
+                nz = w.position.z - rx * sinD + rz * cosD;
+            }
+
+            this.camera.setPosition(vec3.fromValues(nx, ny, nz));
+        }
+        this._lastCamWagonPos     = { x: w.position.x, y: w.position.y, z: w.position.z };
+        this._lastCamWagonHeading = w.headingRad;
+
+        this.camera.setTarget(vec3.fromValues(
+            w.position.x,
+            w.position.y + cfg.targetLift,
+            w.position.z,
+        ));
     }
 
     _syncDisplay(dt, events) {
@@ -238,28 +285,16 @@ export class MyScene extends CGFscene {
         this.rotate(w.barn.headingRad, 0, 1, 0);
         this.views.barn.render(w.barn, this);
         this.popMatrix();
+      
+        this.views.wagon.render(w.wagon, w.terrain, this, this.views.bale, w.balesById);
 
+        const wheelX = 5, wheelZ = 5;
+        const wheelY = w.terrain.heightAt(wheelX, wheelZ);
         this.pushMatrix();
-        this.translate(w.wagon.position.x, w.wagon.position.y, w.wagon.position.z);
-        this.rotate(w.wagon.headingRad, 0, 1, 0);
-        this.views.wagon.render(w.wagon, this);
+        this.translate(wheelX, wheelY + this.views.wheel.outerRadius, wheelZ);
+        this.rotate(Math.PI / 2, 1, 0, 0);
+        this.views.wheel.render(null, this);
         this.popMatrix();
-        // TODO: Change this when we redo the wagon rendering 
-        const baleR = this.views.bale.radius;
-        for (let i = 0; i < w.wagon.carriedBales.length; i++) {
-            const id = w.wagon.carriedBales[i];
-            const bale = w.balesById.get(id);
-            if (!bale) continue;
-            this.pushMatrix();
-            this.translate(
-                w.wagon.position.x,
-                w.wagon.position.y + 1.0 + i * 2.0 * baleR,
-                w.wagon.position.z
-            );
-            this.rotate(w.wagon.headingRad, 0, 1, 0);
-            this.views.bale.render(bale, this);
-            this.popMatrix();
-        }
 
         const targetId = w.runState.arrowTargetBaleId;
         if (targetId !== null && w.runState.phase === 'playing') {

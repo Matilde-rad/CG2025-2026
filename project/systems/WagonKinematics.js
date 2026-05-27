@@ -13,7 +13,15 @@ export class WagonKinematics {
         w.speed *= Math.pow(cfg.drag, dt);
         w.speed  = clamp(w.speed, 0, cfg.maxForward);
 
-        w.headingRad += w.steerInput * cfg.steerRate * dt;
+        // Bicycle steering: front-wheel angle eases toward the input target at
+        // steerRate rad/s (it was weird without it, the front was snapping left and right), and the heading only changes if
+        // the wagon is actually moving. Wagon can't spin in place anymore
+        // Releasing the key sets the target to 0, so the wheels self center.
+        const targetSteering = w.steerInput * cfg.maxSteerAngle;
+        const maxStep = cfg.steerRate * dt;
+        w.steeringAngle += clamp(targetSteering - w.steeringAngle, -maxStep, maxStep);
+        const wheelbase = cfg.chassis.length;
+        w.headingRad += (w.speed / wheelbase) * Math.tan(w.steeringAngle) * dt;
 
         const dx = Math.sin(w.headingRad) * w.speed * dt;
         const dz = Math.cos(w.headingRad) * w.speed * dt;

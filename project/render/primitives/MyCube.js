@@ -1,8 +1,10 @@
 import { CGFobject } from '../../../lib/CGF.js';
 
 export class MyCube extends CGFobject {
-    constructor(scene) {
+    constructor(scene, uRepeat = 1, vRepeat = 1) {
         super(scene);
+        this.uRepeat = Array.isArray(uRepeat) ? uRepeat : Array(6).fill(uRepeat);
+        this.vRepeat = Array.isArray(vRepeat) ? vRepeat : Array(6).fill(vRepeat);
         this.initBuffers();
     }
 
@@ -33,7 +35,8 @@ export class MyCube extends CGFobject {
 
         this.texCoords = [];
         for (let face = 0; face < 6; face++) {
-            this.texCoords.push(0, 1,  1, 1,  1, 0,  0, 0);
+            const u = this.uRepeat[face], v = this.vRepeat[face];
+            this.texCoords.push(0, v,  u, v,  u, 0,  0, 0);
         }
 
         this.primitiveType = this.scene.gl.TRIANGLES;
