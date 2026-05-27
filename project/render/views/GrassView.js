@@ -1,5 +1,5 @@
 import { CGFshader } from '../../../lib/CGF.js';
-import { MyGrassBlade } from '../primitives/MyGrassBlade.js';
+import { MyGrassBlade } from './MyGrassBlade.js';
 
 export class GrassView {
     constructor(scene, config) {
