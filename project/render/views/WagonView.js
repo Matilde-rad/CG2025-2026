@@ -7,6 +7,7 @@ import { WagonSeat } from '../parts/WagonSeat.js';
 import { WagonBow } from '../parts/WagonBow.js';
 import { WagonCanopy } from '../parts/WagonCanopy.js';
 import { WagonHorse } from '../parts/WagonHorse.js';
+import { WagonPerson } from '../parts/WagonPerson.js';
 
 export class WagonView {
     constructor(scene, config, axleConfig, wheelConfig) {
@@ -50,6 +51,9 @@ export class WagonView {
         this.horseCount          = horseCfg.count          ?? 2;
         this.horseForwardSpacing = horseCfg.forwardSpacing ?? 5.0;
         this.horseLateralSpacing = horseCfg.lateralSpacing ?? 2.5;
+
+        const personCfg = config.person ?? {};
+        this.person = new WagonPerson(scene, personCfg);
 
         this.chassisMaterial = new CGFappearance(scene);
         this.chassisMaterial.setAmbient(0.4, 0.4, 0.4, 1);
@@ -141,6 +145,13 @@ export class WagonView {
         scene.pushMatrix();
         scene.translate(seatX, 0, bedTopZ);
         this.seat.render(scene);
+        scene.popMatrix();
+
+        scene.pushMatrix();
+        scene.translate(seatX-0.5, 0, bedTopZ - this.seat.height+2.5);
+        scene.rotate(Math.PI/2, 0, 0, 1);
+        scene.scale(0.25, 0.25, 0.25);
+        this.person.render(scene);
         scene.popMatrix();
 
         // Canopy first: the canopy surface coincides with the bow curve, so the bows

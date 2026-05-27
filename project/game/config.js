@@ -75,6 +75,20 @@ export const CONFIG = {
                 shininess: 20,
             },
         },
+        person: {
+            model: 'textures/Person/1216.obj',
+            scale: 0.5,
+            xPosition: 0,
+            yPosition: 0,
+            zOffset: 0,
+            yawRad: 0,
+            material: {
+                ambient:  [0.3, 0.25, 0.2, 1],
+                diffuse:  [0.7, 0.6, 0.5, 1],
+                specular: [0.2, 0.2, 0.2, 1],
+                shininess: 30,
+            },
+        },
     },
     wheel: {
          outerRadius: 2.4,
