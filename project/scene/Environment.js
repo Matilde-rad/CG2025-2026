@@ -28,11 +28,11 @@ export class Environment {
         this.clouds = [];
         // Fixed positions for clouds, but they generate randomly
         const cloudPositions = [
-            { x: -30, y: 60, z: 20 },
-            { x: 25, y: 65, z: -35 },
-            { x: 0, y: 55, z: 40 },
-            { x: -40, y: 70, z: -20 },
-            { x: 35, y: 58, z: 30 }
+            { x: -30, y: 150, z: 20 },
+            { x: 25, y: 160, z: -35 },
+            { x: 0, y: 140, z: 40 },
+            { x: -40, y: 170, z: -20 },
+            { x: 35, y: 145, z: 30 }
         ];
 
         for (let i = 0; i < Math.min(config.numClouds, cloudPositions.length); i++) {
