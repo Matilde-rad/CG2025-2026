@@ -271,6 +271,7 @@ export class MyScene extends CGFscene {
 
         const chunkCfg   = CONFIG.chunks;
         const wagonChunk = chunkOf(w.wagon.position, chunkCfg.size);
+        this.views.bale.startRender(this);
         for (const bale of w.bales) {
             if (!bale.visible) continue;
             const bc = chunkOf(bale.position, chunkCfg.size);
@@ -278,12 +279,13 @@ export class MyScene extends CGFscene {
             this.pushMatrix();
             this.translate(
                 bale.position.x,
-                w.terrain.heightAt(bale.position.x, bale.position.z),
+                w.terrain.heightAt(bale.position.x, bale.position.z) + this.views.bale.height / 2,
                 bale.position.z
             );
             this.views.bale.render(bale, this);
             this.popMatrix();
         }
+        this.views.bale.stopRender(this);
 
         const barnY = w.barn.groundY ?? 0;
 

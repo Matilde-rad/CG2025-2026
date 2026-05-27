@@ -7,6 +7,7 @@ import { WagonSeat } from '../parts/WagonSeat.js';
 import { WagonBow } from '../parts/WagonBow.js';
 import { WagonCanopy } from '../parts/WagonCanopy.js';
 import { WagonHorse } from '../parts/WagonHorse.js';
+import { WagonPerson } from '../parts/WagonPerson.js';
 
 export class WagonView {
     constructor(scene, config, axleConfig, wheelConfig) {
@@ -50,6 +51,9 @@ export class WagonView {
         this.horseCount          = horseCfg.count          ?? 2;
         this.horseForwardSpacing = horseCfg.forwardSpacing ?? 5.0;
         this.horseLateralSpacing = horseCfg.lateralSpacing ?? 2.5;
+
+        const personCfg = config.person ?? {};
+        this.person = new WagonPerson(scene, personCfg);
 
         this.chassisMaterial = new CGFappearance(scene);
         this.chassisMaterial.setAmbient(0.4, 0.4, 0.4, 1);
@@ -143,6 +147,13 @@ export class WagonView {
         this.seat.render(scene);
         scene.popMatrix();
 
+        scene.pushMatrix();
+        scene.translate(seatX-0.5, 0, bedTopZ - this.seat.height+2.5);
+        scene.rotate(Math.PI/2, 0, 0, 1);
+        scene.scale(0.25, 0.25, 0.25);
+        this.person.render(scene);
+        scene.popMatrix();
+
         // Canopy first: the canopy surface coincides with the bow curve, so the bows
         // need to be drawn AFTER the canopy to win Z-fighting under gl.LEQUAL — otherwise
         // they vanish at viewing angles where their tube is edge-on to the camera.
@@ -169,22 +180,23 @@ export class WagonView {
         if (n === 0) return;
 
         const bedTopZ = -(this.bed.zOffset + this.bed.height);
-        const baleR = baleView.radius;
-        const baleL = baleView.length;
-        const backX = this.bed.length / 2 - baleL / 2;  // bale center, clear of the back wall
+        const baleWidth = baleView.width;
+        const baleDepth = baleView.depth;
+        const baleHeight = baleView.height;
+        const backX = this.bed.length / 2 - baleDepth / 2 - 2;
+        const offset = -2.5;
 
+        baleView.startRender(scene);
         for (let i = 0; i < n; i++) {
             const bale = balesById.get(wagon.carriedBales[i]);
             if (!bale) continue;
-            // Lay bales side-by-side along Y around the centerline.
-            const yIdx = n === 1 ? 0 : i - (n - 1) / 2;
-            const y = yIdx * 2 * baleR;
+            const y = i === 0 ? 0 : offset;
             scene.pushMatrix();
-            scene.translate(backX, y, bedTopZ);
-            scene.rotate(-Math.PI / 2, 1, 0, 0);
+            scene.translate(backX, y, bedTopZ - baleHeight / 2);
             baleView.render(bale, scene);
             scene.popMatrix();
         }
+        baleView.stopRender(scene);
     }
 
     // Called from inside the front-axle pivot, so the origin here is the
