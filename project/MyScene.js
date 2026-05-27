@@ -14,6 +14,7 @@ import { HayBaleView } from './render/views/HayBaleView.js';
 import { BarnView } from './render/views/BarnView.js';
 import { DeliveryRingView } from './render/views/DeliveryRingView.js';
 import { ArrowView } from './render/views/ArrowView.js';
+import { GrassView } from './render/views/GrassView.js';
 import { InputState } from './controls/InputState.js';
 import { chunkOf, chunkChebyshev } from './world/chunks.js';
 
@@ -46,11 +47,13 @@ export class MyScene extends CGFscene {
             barn:    new BarnView(this, CONFIG.barn),
             deliveryRing: new DeliveryRingView(this, CONFIG.barn),
             arrow:   new ArrowView(this, CONFIG.arrow),
+            grass:   new GrassView(this, CONFIG.grass),
         };
 
         loadHeightmap(CONFIG.terrain.heightmapPath, data => {
             this.game.world.terrain.heightData = data;
             this.views.deliveryRing.buildMesh(this.game.world.terrain, this.game.world.barn.position);
+            this.views.grass.buildBlades(this.game.world.terrain);
         });
 
         this.displayAxis = true;
@@ -300,5 +303,8 @@ export class MyScene extends CGFscene {
                 this.views.arrow.render(w.wagon.position, targetBale.position, this, this.t);
             }
         }
+
+        // Grass last — keeps a shader fault from blocking any other rendering
+        this.views.grass.render(this, this.t);
     }
 }

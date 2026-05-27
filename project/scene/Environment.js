@@ -26,15 +26,22 @@ export class Environment {
         this.sunMat.setShininess(100);
 
         this.clouds = [];
-        for (let i = 0; i < config.numClouds; i++) {
-            const x = (Math.random() - 0.5) * config.cloudXZRange;
-            const y = config.cloudYMin + Math.random() * (config.cloudYMax - config.cloudYMin);
-            const z = (Math.random() - 0.5) * config.cloudXZRange;
+        // Fixed positions for clouds, but they generate randomly
+        const cloudPositions = [
+            { x: -30, y: 60, z: 20 },
+            { x: 25, y: 65, z: -35 },
+            { x: 0, y: 55, z: 40 },
+            { x: -40, y: 70, z: -20 },
+            { x: 35, y: 58, z: 30 }
+        ];
+
+        for (let i = 0; i < Math.min(config.numClouds, cloudPositions.length); i++) {
+            const pos = cloudPositions[i];
             const scale = config.cloudScaleMin + Math.random() * (config.cloudScaleMax - config.cloudScaleMin);
             const iterations = config.cloudIterMin + Math.floor(Math.random() * (config.cloudIterMax - config.cloudIterMin + 1));
             this.clouds.push({
                 view: new CloudView(scene, iterations),
-                pos: [x, y, z],
+                pos: [pos.x, pos.y, pos.z],
                 scale,
             });
         }
