@@ -49,14 +49,15 @@ export class MyScene extends CGFscene {
             deliveryRing: new DeliveryRingView(this, CONFIG.barn),
             arrow:   new ArrowView(this, CONFIG.arrow),
             grass:   new GrassView(this, CONFIG.grass),
-            path:    new PathView(this, CONFIG.paths),
+            path:    new PathView(this, CONFIG.paths, CONFIG.terrain),
         };
+
+        this.views.path.buildMeshes(this.game.world.paths);
 
         loadHeightmap(CONFIG.terrain.heightmapPath, data => {
             this.game.world.terrain.heightData = data;
             this.views.deliveryRing.buildMesh(this.game.world.terrain, this.game.world.barn.position);
             this.views.grass.buildBlades(this.game.world.terrain);
-            this.views.path.buildMeshes(this.game.world.paths, this.game.world.terrain);
             this._bakeGroundHeights();
         });
 
@@ -84,9 +85,9 @@ export class MyScene extends CGFscene {
     restart() {
         const oldHeightData = this.game.world.terrain.heightData;
         this.game.reset(PrairieLayout.seed(this.game.config));
+        this.views.path.buildMeshes(this.game.world.paths);
         if (oldHeightData) {
             this.game.world.terrain.heightData = oldHeightData;
-            this.views.path.buildMeshes(this.game.world.paths, this.game.world.terrain);
             this._bakeGroundHeights();
         }
     }

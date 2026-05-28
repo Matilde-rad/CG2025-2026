@@ -1,14 +1,13 @@
 import { CGFobject } from '../../../lib/CGF.js';
 
-// Sample Y at each corner so the strip follows side slopes instead of
-// floating as one flat ribbon.
+// Y stays 0. The path vertex shader samples the same heightmap as terrain.vert
+// and displaces from there, so strip and terrain stay glued.
 export class MyPathStrip extends CGFobject {
-    constructor(scene, waypoints, width, textureDensity, sampleY) {
+    constructor(scene, waypoints, width, textureDensity) {
         super(scene);
         this.waypoints = waypoints;
         this.width = width;
         this.textureDensity = textureDensity;
-        this.sampleY = sampleY;
         this.initBuffers();
     }
 
@@ -33,10 +32,8 @@ export class MyPathStrip extends CGFobject {
                 const c = wps[i];
                 const lx = c.x - nx * half, lz = c.z - nz * half;
                 const rx = c.x + nx * half, rz = c.z + nz * half;
-                const ly = this.sampleY(lx, lz);
-                const ry = this.sampleY(rx, rz);
 
-                this.vertices.push(lx, ly, lz, rx, ry, rz);
+                this.vertices.push(lx, 0, lz, rx, 0, rz);
                 this.normals.push(0, 1, 0, 0, 1, 0);
 
                 if (i > 0) runningLen += Math.hypot(c.x - wps[i - 1].x, c.z - wps[i - 1].z);
