@@ -278,6 +278,8 @@ export const CONFIG = {
         lift: 0.1,
         textureDensity: 0.1,
         diffuseTexture: 'textures/brown_mud_dry_1k/brown_mud_dry_diff_1k.jpg',
+        shaderVert: 'shaders/path.vert',
+        shaderFrag: 'shaders/path.frag',
         nodeCount: 30,
         nodeMinSeparation: 30,
         spreadFraction: 1.0,
