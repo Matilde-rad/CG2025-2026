@@ -1,3 +1,6 @@
+import { PathField } from '../world/PathField.js';
+import { findFreePosition } from './spawnSampler.js';
+
 export class PrairieLayout {
     static seed(config) {
         const flowerPatches = [];
@@ -5,10 +8,39 @@ export class PrairieLayout {
         const terrainSize = config.terrain.size;
         const spread = terrainSize * 0.7; // Use 70% of terrain for patches
 
+        const barn = {
+            position: { ...config.barn.position },
+            headingRad: config.barn.headingRad,
+            radius: config.barn.radius,
+            deliveryZoneRadius: config.barn.deliveryZoneRadius,
+        };
+        const paths = PrairieLayout._seedPaths(config);
+        const pathField = new PathField(paths, config.paths.width / 2);
+        const wagon = {
+            position: {
+                x: barn.position.x + Math.sin(barn.headingRad) * (barn.deliveryZoneRadius + 4),
+                y: 0,
+                z: barn.position.z + Math.cos(barn.headingRad) * (barn.deliveryZoneRadius + 4),
+            },
+            headingRad: barn.headingRad + Math.PI,
+        };
+        const barnExclusion  = { position: barn.position,  radius: barn.deliveryZoneRadius };
+        const wagonExclusion = { position: wagon.position, radius: config.collision.wagonRadius };
+
         for (let i = 0; i < numPatches; i++) {
-            const centerX = (Math.random() - 0.5) * spread;
-            const centerZ = (Math.random() - 0.5) * spread;
             const radius = 2 + Math.random() * 2; // Patch radius: 2-4 units
+            const pos = findFreePosition({
+                spread,
+                pathField,
+                obstacles: [{ position: barn.position, radius: barn.radius }],
+                radius,
+            });
+            if (!pos) {
+                console.warn(`PrairieLayout: placed ${flowerPatches.length}/${numPatches} flower patches (sampler exhausted)`);
+                break;
+            }
+            const centerX = pos.x;
+            const centerZ = pos.z;
 
             // Random number of flowers per patch (5-9)
             const flowerCount = 5 + Math.floor(Math.random() * 5);
@@ -49,17 +81,13 @@ export class PrairieLayout {
             });
         }
 
-        const rocks = PrairieLayout._scatterRocks(config, spread);
-        const bales = PrairieLayout._scatterBales(config, spread);
-        const barn = {
-            position: { ...config.barn.position },
-            headingRad: config.barn.headingRad,
-            radius: config.barn.radius,
-            deliveryZoneRadius: config.barn.deliveryZoneRadius,
-        };
-        const paths = PrairieLayout._seedPaths(config);
+        const baseExclusions = [barnExclusion, wagonExclusion];
+        const rocks = PrairieLayout._scatterRocks(config, spread, pathField, baseExclusions);
+        const bales = PrairieLayout._scatterBales(config, spread, pathField, [...baseExclusions, ...rocks]);
 
         return {
+            wagon,
+            pathField,
             flowerPatches,
             rocks,
             bales,
@@ -146,41 +174,47 @@ export class PrairieLayout {
         return a * (1 - sy) + b * sy;
     }
 
-    static _scatterRocks(config, spread) {
+    static _scatterRocks(config, spread, pathField, baseExclusions) {
         const cfg = config.rocks;
         const rocks = [];
+        const obstacles = [...baseExclusions];
         for (let i = 0; i < cfg.count; i++) {
-            const { x, z } = PrairieLayout._randomPosAwayFromOrigin(spread, cfg.minDistFromOrigin);
-            rocks.push({
-                position: { x, y: 0, z },
-                radius: cfg.radiusMin + Math.random() * (cfg.radiusMax - cfg.radiusMin),
+            const radius = cfg.radiusMin + Math.random() * (cfg.radiusMax - cfg.radiusMin);
+            const pos = findFreePosition({ spread, pathField, obstacles, radius, pathPadding: radius });
+            if (!pos) {
+                console.warn(`PrairieLayout: placed ${rocks.length}/${cfg.count} rocks (sampler exhausted)`);
+                break;
+            }
+            const rock = {
+                position: { x: pos.x, y: 0, z: pos.z },
+                radius,
                 variant: Math.floor(Math.random() * cfg.variants),
                 rotation: Math.random() * Math.PI * 2,
-            });
+            };
+            rocks.push(rock);
+            obstacles.push(rock);
         }
         return rocks;
     }
 
-    static _scatterBales(config, spread) {
+    static _scatterBales(config, spread, pathField, baseExclusions) {
         const cfg = config.bales;
         const bales = [];
+        const obstacles = [...baseExclusions];
         for (let i = 0; i < cfg.count; i++) {
-            const { x, z } = PrairieLayout._randomPosAwayFromOrigin(spread, cfg.minDistFromOrigin);
-            bales.push({
+            const pos = findFreePosition({ spread, pathField, obstacles, radius: cfg.radius });
+            if (!pos) {
+                console.warn(`PrairieLayout: placed ${bales.length}/${cfg.count} bales (sampler exhausted)`);
+                break;
+            }
+            const bale = {
                 id: i,
-                position: { x, y: 0, z },
+                position: { x: pos.x, y: 0, z: pos.z },
                 visible: true,
-            });
+            };
+            bales.push(bale);
+            obstacles.push({ position: bale.position, radius: cfg.radius });
         }
         return bales;
-    }
-
-    static _randomPosAwayFromOrigin(spread, minDist) {
-        let x, z;
-        do {
-            x = (Math.random() - 0.5) * spread;
-            z = (Math.random() - 0.5) * spread;
-        } while (Math.hypot(x, z) < minDist);
-        return { x, z };
     }
 }

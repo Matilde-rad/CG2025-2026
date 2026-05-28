@@ -175,7 +175,6 @@ export const CONFIG = {
         radiusMin: 3,
         radiusMax: 10,
         variants: 5,
-        minDistFromOrigin: 8,
         verticalSqueezeRatio: 0.7,
         shaderVert: 'shaders/rock.vert',
         shaderFrag: 'shaders/rock.frag',
@@ -187,7 +186,7 @@ export const CONFIG = {
     bales: {
         count: 10,
         radius: 2,
-        minDistFromOrigin: 6,
+        respawnRetryDelay: 1.0,
         widthRatio: 1.4,
         heightRatio: 1.2,
         depthRatio: 1.5,
@@ -274,7 +273,7 @@ export const CONFIG = {
         windSpeed:    2.0,
     },
     paths: {
-        width: 10,
+        width: 15,
         lift: 0.1,
         textureDensity: 0.1,
         diffuseTexture: 'textures/brown_mud_dry_1k/brown_mud_dry_diff_1k.jpg',
@@ -291,7 +290,7 @@ export const CONFIG = {
         amplitudePerLength: 0.2,
     },
     arrow: {
-        scale: 1.0,
+        scale: 1.5,
         hover: 15.0,
         forwardOffset: 0.5,
         headWidth: 1.0,
