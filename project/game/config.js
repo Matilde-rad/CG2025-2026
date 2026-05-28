@@ -212,6 +212,14 @@ export const CONFIG = {
         roofWidthScale: 1.2,
         roofHeightScale: 0.8,
         roofZOffset: -17.5,
+        door: {
+            width: 12,
+            height: 16,
+            depth: 0.4,
+            yOffset: -1,
+            frameThickness: 0.6,
+            xBeamWidth: 0.6,
+        },
     },
     collision: {
         wagonRadius: 10.0,

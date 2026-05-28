@@ -1,6 +1,5 @@
 import { CGFobject } from '../../../lib/CGF.js';
 
-// Gambrel/Barn roof prism with pentagonal cross-section
 export class MyBarnRoofPrism extends CGFobject {
     constructor(scene) {
         super(scene);
@@ -8,14 +7,11 @@ export class MyBarnRoofPrism extends CGFobject {
     }
 
     initBuffers() {
-        // Define the gambrel roof profile (5 points for the cross-section)
-        // Bottom left, lower-left transition, top center, lower-right transition, bottom right
         const width = 1.0;
-        const lowerHeight = 0.4;  // height of steep lower section
-        const upperHeight = 0.3;  // additional height of shallow upper section
-        const transitionX = 0.3;  // X position where slope changes
+        const lowerHeight = 0.4;  
+        const upperHeight = 0.3;  
+        const transitionX = 0.3;  
 
-        // Cross-section vertices
         const profile = [
             -width/2, 0,                        // bottom left (0)
             -transitionX, lowerHeight,          // lower left transition (1)
@@ -24,13 +20,12 @@ export class MyBarnRoofPrism extends CGFobject {
             width/2, 0,                         // bottom right (4)
         ];
 
-        // Calculate normals for each sloped face
-        // For a prism extending in Z, normals must be perpendicular to the profile edge
+
         const calcNormal = (x1, y1, x2, y2) => {
             const dx = x2 - x1;
             const dy = y2 - y1;
             const len = Math.sqrt(dx*dx + dy*dy);
-            return [dy/len, -dx/len, 0];  // perpendicular to edge, pointing outward
+            return [dy/len, -dx/len, 0]; 
         };
 
         const normal1 = calcNormal(profile[0], profile[1], profile[2], profile[3]);  // left lower
@@ -57,10 +52,9 @@ export class MyBarnRoofPrism extends CGFobject {
             this.texCoords.push(profile[i*2] + 0.5, profile[i*2+1]);
         }
 
-        // Side faces vertices - ensuring correct winding order (counter-clockwise from outside)
         const sideStart = 10;
 
-        // Bottom face (vertices 10-13) - counter-clockwise from below
+        // Bottom face 
         this.vertices.push(profile[0], profile[1], 0,  profile[8], profile[9], 0,
                           profile[8], profile[9], 1,  profile[0], profile[1], 1);
         for (let i = 0; i < 4; i++) {
@@ -68,7 +62,7 @@ export class MyBarnRoofPrism extends CGFobject {
             this.texCoords.push(i < 2 ? i : 1-(i-2), i < 2 ? 0 : 1);
         }
 
-        // Left lower slope (vertices 14-17) - looking from left side
+        // Left lower slope
         this.vertices.push(profile[0], profile[1], 0,  profile[0], profile[1], 1,
                           profile[2], profile[3], 1,  profile[2], profile[3], 0);
         for (let i = 0; i < 4; i++) {
@@ -76,7 +70,7 @@ export class MyBarnRoofPrism extends CGFobject {
             this.texCoords.push(i < 2 ? 0 : 1, i % 2);
         }
 
-        // Left upper slope (vertices 18-21) - looking from left side
+        // Left upper slope 
         this.vertices.push(profile[2], profile[3], 0,  profile[2], profile[3], 1,
                           profile[4], profile[5], 1,  profile[4], profile[5], 0);
         for (let i = 0; i < 4; i++) {
@@ -84,7 +78,7 @@ export class MyBarnRoofPrism extends CGFobject {
             this.texCoords.push(i < 2 ? 0 : 1, i % 2);
         }
 
-        // Right upper slope (vertices 22-25) - looking from right side
+        // Right upper slope
         this.vertices.push(profile[4], profile[5], 0,  profile[4], profile[5], 1,
                           profile[6], profile[7], 1,  profile[6], profile[7], 0);
         for (let i = 0; i < 4; i++) {
@@ -92,7 +86,7 @@ export class MyBarnRoofPrism extends CGFobject {
             this.texCoords.push(i < 2 ? 0 : 1, i % 2);
         }
 
-        // Right lower slope (vertices 26-29) - looking from right side
+        // Right lower slope
         this.vertices.push(profile[6], profile[7], 0,  profile[6], profile[7], 1,
                           profile[8], profile[9], 1,  profile[8], profile[9], 0);
         for (let i = 0; i < 4; i++) {
@@ -100,10 +94,10 @@ export class MyBarnRoofPrism extends CGFobject {
             this.texCoords.push(i < 2 ? 0 : 1, i % 2);
         }
 
-        // Front face indices (pentagonal face - triangulate from vertex 0)
+        // Front face indices
         this.indices.push(0, 1, 2,  0, 2, 3,  0, 3, 4);
 
-        // Back face indices (pentagonal face - reverse winding for outward normal)
+        // Back face indices
         this.indices.push(5, 7, 6,  5, 8, 7,  5, 9, 8);
 
         // Side faces indices
