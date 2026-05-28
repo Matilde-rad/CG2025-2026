@@ -1,13 +1,13 @@
 import { CGFappearance } from '../../../lib/CGF.js';
 import { MyCylinder } from '../primitives/MyCylinder.js';
 import { AxleView } from './AxleView.js';
-import { WagonBed } from '../parts/WagonBed.js';
-import { WagonTongue } from '../parts/WagonTongue.js';
-import { WagonSeat } from '../parts/WagonSeat.js';
-import { WagonBow } from '../parts/WagonBow.js';
-import { WagonCanopy } from '../parts/WagonCanopy.js';
-import { WagonHorse } from '../parts/WagonHorse.js';
-import { WagonPerson } from '../parts/WagonPerson.js';
+import { WagonBed } from '../parts/wagon/WagonBed.js';
+import { WagonTongue } from '../parts/wagon/WagonTongue.js';
+import { WagonSeat } from '../parts/wagon/WagonSeat.js';
+import { WagonBow } from '../parts/wagon/WagonBow.js';
+import { WagonCanopy } from '../parts/wagon/WagonCanopy.js';
+import { WagonHorse } from '../parts/wagon/WagonHorse.js';
+import { WagonPerson } from '../parts/wagon/WagonPerson.js';
 
 export class WagonView {
     constructor(scene, config, axleConfig, wheelConfig, inventoryConfig) {

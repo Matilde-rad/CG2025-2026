@@ -1,6 +1,6 @@
-import { CGFappearance } from '../../../lib/CGF.js';
-import { MyRing } from '../primitives/MyRing.js';
-import { MyCylinder } from '../primitives/MyCylinder.js';
+import { CGFappearance } from '../../../../lib/CGF.js';
+import { MyRing } from '../../primitives/MyRing.js';
+import { MyCylinder } from '../../primitives/MyCylinder.js';
 
 export class WheelRim {
     constructor(scene, config) {

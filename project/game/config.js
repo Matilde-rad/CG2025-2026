@@ -218,7 +218,16 @@ export const CONFIG = {
             depth: 0.4,
             yOffset: -1,
             frameThickness: 0.6,
-            xBeamWidth: 0.6,
+            xBeamWidth: 0.35,
+        },
+        window: {
+            width: 6,
+            height: 9,
+            depth: 0.2,
+            xOffset: 8,
+            yOffset: 4,
+            frameThickness: 0.4,
+            glassTexture: 'textures/glass.jpg',
         },
     },
     collision: {

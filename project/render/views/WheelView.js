@@ -1,7 +1,7 @@
-import { WheelHub } from '../parts/WheelHub.js';
-import { WheelRim } from '../parts/WheelRim.js';
-import { WheelTire } from '../parts/WheelTire.js';
-import { WheelSpokes } from '../parts/WheelSpokes.js';
+import { WheelHub } from '../parts/wagon/WheelHub.js';
+import { WheelRim } from '../parts/wagon/WheelRim.js';
+import { WheelTire } from '../parts/wagon/WheelTire.js';
+import { WheelSpokes } from '../parts/wagon/WheelSpokes.js';
 
 export class WheelView {
     constructor(scene, config) {

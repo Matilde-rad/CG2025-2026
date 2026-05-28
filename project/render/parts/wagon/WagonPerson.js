@@ -1,5 +1,5 @@
-import { CGFappearance } from '../../../lib/CGF.js';
-import { CGFobjModel } from '../../../lib/extra/CGFobjModel.js';
+import { CGFappearance } from '../../../../lib/CGF.js';
+import { CGFobjModel } from '../../../../lib/extra/CGFobjModel.js';
 
 export class WagonPerson {
     constructor(scene, config = {}) {

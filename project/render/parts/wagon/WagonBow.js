@@ -1,5 +1,5 @@
-import { CGFappearance } from '../../../lib/CGF.js';
-import { MyTeardrop } from '../primitives/MyTeardrop.js';
+import { CGFappearance } from '../../../../lib/CGF.js';
+import { MyTeardrop } from '../../primitives/MyTeardrop.js';
 
 /**
  * A horseshoe-shaped wooden rib that arches over the wagon bed.
