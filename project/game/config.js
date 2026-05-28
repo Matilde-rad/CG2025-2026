@@ -4,6 +4,7 @@ export const CONFIG = {
         bodyStacks: 16,
         acceleration: 20,
         drag: 1,
+        rollingFriction: 6,
         maxForward: 30,
         maxSteerAngle: 0.45,
         steerRate: 5.0,

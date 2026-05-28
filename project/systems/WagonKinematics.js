@@ -11,6 +11,12 @@ export class WagonKinematics {
 
         w.speed += w.throttle * cfg.acceleration * dt;
         w.speed *= Math.pow(cfg.drag, dt);
+        // Rolling friction: coast-down when the player isn't pressing W. A
+        // multiplicative drag alone only asymptotes toward 0, so add a constant
+        // deceleration that actually brings the wagon to rest.
+        if (w.throttle <= 0 && w.speed > 0) {
+            w.speed = Math.max(0, w.speed - cfg.rollingFriction * dt);
+        }
         w.speed  = clamp(w.speed, 0, cfg.maxForward);
 
         // Bicycle steering: front-wheel angle eases toward the input target at
