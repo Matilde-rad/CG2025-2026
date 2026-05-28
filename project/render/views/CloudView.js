@@ -2,7 +2,7 @@ import { CGFappearance } from '../../../lib/CGF.js';
 import { MySphere } from '../primitives/MySphere.js';
 
 export class CloudView {
-    constructor(scene, iterations = 2) {
+    constructor(scene, iterations = 2, config = {}) {
         this.iterations = iterations;
         this.sphere = new MySphere(scene, 16, 16);
 
@@ -12,12 +12,22 @@ export class CloudView {
         this.cloudAppearance.setSpecular(0.3, 0.3, 0.3, 1.0);
         this.cloudAppearance.setShininess(10.0);
 
+        // Cloud generation parameters
+        this.scalePower = config?.cloudScalePower ?? 0.75;
+        this.offsetScaleMultiplier = config?.cloudOffsetScaleMultiplier ?? 1.2;
+        this.puffScaleBase = config?.cloudPuffScaleBase ?? 1.2;
+        this.puffScaleVariance = config?.cloudPuffScaleVariance ?? 0.6;
+        this.angleRange = config?.cloudAngleRange ?? 60;
+        this.distanceBase = config?.cloudDistanceBase ?? 1.5;
+        this.distanceVariance = config?.cloudDistanceVariance ?? 1.5;
+        this.yOffsetMultiplier = config?.cloudYOffsetMultiplier ?? 0.5;
+
         this.init();
     }
 
     init() {
         this.axiom = "C";
-        this.scale = Math.pow(0.75, this.iterations - 1);
+        this.scale = Math.pow(this.scalePower, this.iterations - 1);
         this.initGrammar();
         this.initProductions();
         this.iterate();
@@ -85,11 +95,11 @@ export class CloudView {
             if (char === 'C') {
                 // Draw cloud puff with random offset
                 const randomOffset = {
-                    x: (Math.random() - 0.5) * this.scale * 1.2,
-                    y: (Math.random() - 0.5) * this.scale * 1.2,
-                    z: (Math.random() - 0.5) * this.scale * 1.2
+                    x: (Math.random() - 0.5) * this.scale * this.offsetScaleMultiplier,
+                    y: (Math.random() - 0.5) * this.scale * this.offsetScaleMultiplier,
+                    z: (Math.random() - 0.5) * this.scale * this.offsetScaleMultiplier
                 };
-                const puffScale = this.scale * (1.2 + Math.random() * 0.6);
+                const puffScale = this.scale * (this.puffScaleBase + Math.random() * this.puffScaleVariance);
 
                 this.puffs.push({
                     x: currentPos.x + randomOffset.x,
@@ -110,8 +120,8 @@ export class CloudView {
 
             } else {
                 // Rotation characters - move in random direction for branching
-                const angle = (Math.random() * 60 - 30) * Math.PI / 180.0;
-                const distance = this.scale * (1.5 + Math.random() * 1.5);
+                const angle = (Math.random() * this.angleRange - this.angleRange / 2) * Math.PI / 180.0;
+                const distance = this.scale * (this.distanceBase + Math.random() * this.distanceVariance);
 
                 switch (char) {
                     case '+':
@@ -122,11 +132,11 @@ export class CloudView {
                     case '/':
                     case '\\':
                         currentPos.x += Math.cos(angle) * distance;
-                        currentPos.y += Math.sin(angle) * distance * 0.5;
+                        currentPos.y += Math.sin(angle) * distance * this.yOffsetMultiplier;
                         break;
                     case '^':
                     case '&':
-                        currentPos.y += Math.sin(angle) * distance * 0.5;
+                        currentPos.y += Math.sin(angle) * distance * this.yOffsetMultiplier;
                         currentPos.z += Math.cos(angle) * distance;
                         break;
                 }

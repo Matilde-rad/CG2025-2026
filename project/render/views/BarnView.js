@@ -1,40 +1,6 @@
-import { CGFappearance, CGFobject } from '../../../lib/CGF.js';
+import { CGFappearance } from '../../../lib/CGF.js';
 import { MyCube } from '../primitives/MyCube.js';
-
-class GableTriangle extends CGFobject {
-    constructor(scene) {
-        super(scene);
-        this.initBuffers();
-    }
-
-    initBuffers() {
-        this.vertices = [
-            -0.417, 0, 0,  // bottom left 
-             0.417, 0, 0,  // bottom right
-             0,      0.4275, 0,  // top center 
-        ];
-
-        this.normals = [
-            0, 0, 1,
-            0, 0, 1,
-            0, 0, 1,
-        ];
-
-        this.texCoords = [
-            0, 1,
-            1, 1,
-            0.5, 0,
-        ];
-
-        this.indices = [
-            0, 1, 2,  // front face
-            2, 1, 0,  // back face
-        ];
-
-        this.primitiveType = this.scene.gl.TRIANGLES;
-        this.initGLBuffers();
-    }
-}
+import { MyBarnRoofPrism } from '../primitives/RoofPrism.js';
 
 export class BarnView {
     constructor(scene, config) {
@@ -42,8 +8,7 @@ export class BarnView {
         this.height = config?.height ?? 5;
         this.depth = config?.depth ?? 12;
         this.body = new MyCube(scene);
-        this.roofPlane = new MyCube(scene);
-        this.gable = new GableTriangle(scene);
+        this.roof = new MyBarnRoofPrism(scene);
 
         this.material = new CGFappearance(scene);
         this.material.setAmbient(0.35, 0.10, 0.08, 1);
@@ -56,11 +21,11 @@ export class BarnView {
             this.material.setTextureWrap('REPEAT', 'REPEAT');
         }
 
-        // Wood plank material for roof
+        // Wood plank material for roof - even brighter gray
         this.roofMaterial = new CGFappearance(scene);
-        this.roofMaterial.setAmbient(0.4, 0.35, 0.3, 1);
-        this.roofMaterial.setDiffuse(0.6, 0.5, 0.45, 1);
-        this.roofMaterial.setSpecular(0.2, 0.2, 0.2, 1);
+        this.roofMaterial.setAmbient(0.7, 0.7, 0.7, 1);
+        this.roofMaterial.setDiffuse(0.9, 0.9, 0.9, 1);
+        this.roofMaterial.setSpecular(0.4, 0.4, 0.4, 1);
         this.roofMaterial.setShininess(10);
 
         if (config?.roofTexture) {
@@ -68,9 +33,10 @@ export class BarnView {
             this.roofMaterial.setTextureWrap('REPEAT', 'REPEAT');
         }
 
-        // Roof dimensions
-        this.roofAngle = config?.roofAngle ?? 30; // degrees
-        this.roofThickness = 0.3;
+        // Roof dimensions (width and depth scale factors)
+        this.roofWidthScale = config?.roofWidthScale ?? 1.2; // slightly wider than barn body
+        this.roofHeightScale = config?.roofHeightScale ?? 0.8; // roof height relative to body
+        this.roofZOffset = config?.roofZOffset ?? -17.5;
     }
 
     render(barn, scene) {
@@ -81,48 +47,15 @@ export class BarnView {
         this.body.display();
         scene.popMatrix();
 
-        // Render roof 
-        const roofAngleRad = this.roofAngle * Math.PI / 180;
-        const roofOverhang = 3; 
-        const roofWidth = (this.width / 2 + roofOverhang) / Math.cos(roofAngleRad);
-
-        // Position roof above the barn
-        const roofYOffset = this.height / 2 + 12;
-
+        // Render gambrel roof as a prism
         this.roofMaterial.apply();
-
-        // Left roof plane 
         scene.pushMatrix();
-        scene.translate(-(this.width / 2 + roofOverhang) / 2, roofYOffset, 0);
-        scene.rotate(roofAngleRad, 0, 0, 1);
-        scene.scale(roofWidth, this.roofThickness, this.depth);
-        this.roofPlane.display();
+        // Position on top of barn body - roof bottom should be at top of barn
+        scene.translate(0, this.height, this.roofZOffset);
+        // Scale: width in X, height in Y, depth in Z
+        scene.scale(this.width * this.roofWidthScale, this.height * this.roofHeightScale, this.depth);
+        this.roof.display();
         scene.popMatrix();
 
-        // Right roof plane 
-        scene.pushMatrix();
-        scene.translate((this.width / 2 + roofOverhang) / 2, roofYOffset, 0);
-        scene.rotate(-roofAngleRad, 0, 0, 1);
-        scene.scale(roofWidth, this.roofThickness, this.depth);
-        this.roofPlane.display();
-        scene.popMatrix();
-
-        // Render gable ends
-        this.material.apply();
-
-        // Front gable
-        scene.pushMatrix();
-        scene.translate(0, 18, this.depth / 2);
-        scene.scale(30, 20, 1);
-        this.gable.display();
-        scene.popMatrix();
-
-        // Back gable
-        scene.pushMatrix();
-        scene.translate(0, 18, -this.depth / 2);
-        scene.rotate(Math.PI, 0, 1, 0);
-        scene.scale(30, 20, 1);
-        this.gable.display();
-        scene.popMatrix();
     }
 }

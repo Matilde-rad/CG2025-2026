@@ -10,11 +10,15 @@ import { WagonHorse } from '../parts/WagonHorse.js';
 import { WagonPerson } from '../parts/WagonPerson.js';
 
 export class WagonView {
-    constructor(scene, config, axleConfig, wheelConfig) {
+    constructor(scene, config, axleConfig, wheelConfig, inventoryConfig) {
         const chassisCfg   = config.chassis ?? {};
         this.chassisLength = chassisCfg.length ?? 3.0;
         this.chassisRadius = chassisCfg.radius ?? 0.1;
         const chassisSlices = chassisCfg.slices ?? 16;
+
+        // Inventory/carried bale positioning
+        this.carriedBaleBackOffset = inventoryConfig?.carriedBaleBackOffset ?? 2;
+        this.carriedBaleStackOffset = inventoryConfig?.carriedBaleStackOffset ?? -2.5;
 
         const density = wheelConfig?.textureDensity ?? 1;
         const uRepeat = Math.max(1, Math.round(density * 2 * Math.PI * this.chassisRadius));
@@ -148,9 +152,7 @@ export class WagonView {
         scene.popMatrix();
 
         scene.pushMatrix();
-        scene.translate(seatX-0.5, 0, bedTopZ - this.seat.height+2.5);
-        scene.rotate(Math.PI/2, 0, 0, 1);
-        scene.scale(0.25, 0.25, 0.25);
+        scene.translate(seatX + this.person.xPosition, this.person.yPosition, bedTopZ + this.person.zOffset);
         this.person.render(scene);
         scene.popMatrix();
 
@@ -183,8 +185,8 @@ export class WagonView {
         const baleWidth = baleView.width;
         const baleDepth = baleView.depth;
         const baleHeight = baleView.height;
-        const backX = this.bed.length / 2 - baleDepth / 2 - 2;
-        const offset = -2.5;
+        const backX = this.bed.length / 2 - baleDepth / 2 - this.carriedBaleBackOffset;
+        const offset = this.carriedBaleStackOffset;
 
         baleView.startRender(scene);
         for (let i = 0; i < n; i++) {

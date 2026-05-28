@@ -7,6 +7,7 @@ export class RockView {
         this.mesh = new MySphere(scene, 16, 16);
         this.shader = new CGFshader(scene.gl, config.shaderVert, config.shaderFrag);
         this.textures = config.texturePaths.map(path => new CGFtexture(scene, path));
+        this.verticalSqueezeRatio = config?.verticalSqueezeRatio ?? 0.7;
     }
 
     startRender(scene) {
@@ -20,7 +21,7 @@ export class RockView {
 
         scene.pushMatrix();
         scene.rotate(rock.rotation, 0, 1, 0);
-        scene.scale(rock.radius, rock.radius * 0.7, rock.radius);
+        scene.scale(rock.radius, rock.radius * this.verticalSqueezeRatio, rock.radius);
         this.mesh.display();
         scene.popMatrix();
     }

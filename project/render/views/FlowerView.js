@@ -20,7 +20,12 @@ export class FlowerView {
             { length: this.numPetals },
             (_, i) => (2 * Math.PI * i) / this.numPetals,
         );
-        this.stem = new MyCylinder(scene, 0.05, 6);
+        this.stemRadius = config?.stemRadius ?? 0.05;
+        this.petalYOffset = config?.petalYOffset ?? -0.08;
+        this.petalZOffset = config?.petalZOffset ?? 0.08;
+        this.petalRotation = config?.petalRotation ?? Math.PI / 3;
+        this.centerScale = config?.centerScale ?? 0.08;
+        this.stem = new MyCylinder(scene, this.stemRadius, 6);
         this.petal = new MyPetal(scene);
         this.center = new MySphere(scene, 8, 8);
 
@@ -66,15 +71,15 @@ export class FlowerView {
         for (let i = 0; i < this.numPetals; i++) {
             scene.pushMatrix();
             scene.rotate(this.petalAngles[i], 0, 1, 0);
-            scene.translate(0, -0.08, 0.08);
-            scene.rotate(Math.PI / 3, 1, 0, 0);
+            scene.translate(0, this.petalYOffset, this.petalZOffset);
+            scene.rotate(this.petalRotation, 1, 0, 0);
             petalMat.apply();
             this.petal.display();
             scene.popMatrix();
         }
 
         this.centerMaterial.apply();
-        scene.scale(0.08, 0.08, 0.08);
+        scene.scale(this.centerScale, this.centerScale, this.centerScale);
         this.center.display();
         scene.popMatrix();
 

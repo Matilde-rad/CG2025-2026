@@ -40,7 +40,7 @@ export class Environment {
             const scale = config.cloudScaleMin + Math.random() * (config.cloudScaleMax - config.cloudScaleMin);
             const iterations = config.cloudIterMin + Math.floor(Math.random() * (config.cloudIterMax - config.cloudIterMin + 1));
             this.clouds.push({
-                view: new CloudView(scene, iterations),
+                view: new CloudView(scene, iterations, config),
                 pos: [pos.x, pos.y, pos.z],
                 scale,
             });

@@ -40,7 +40,7 @@ export class MyScene extends CGFscene {
         this.environment = new Environment(this, CONFIG.environment);
         this.views = {
             terrain: new TerrainView(this, CONFIG.terrain),
-            wagon:   new WagonView(this, CONFIG.wagon, CONFIG.axle, CONFIG.wheel ?? {}),
+            wagon:   new WagonView(this, CONFIG.wagon, CONFIG.axle, CONFIG.wheel ?? {}, CONFIG.inventory),
             wheel:   new WheelView(this, CONFIG.wheel ?? {}),
             flower:  new FlowerView(this, CONFIG.flower),
             rock:    new RockView(this, CONFIG.rocks),

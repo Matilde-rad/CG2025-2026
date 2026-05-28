@@ -5,9 +5,9 @@ export class HayBaleView {
     constructor(scene, config) {
         this.scene = scene;
         const baseSize = config?.radius ?? 2.0;
-        this.width = baseSize * 1.4;
-        this.height = baseSize * 1.2;
-        this.depth = baseSize * 1.5;
+        this.width = baseSize * (config?.widthRatio ?? 1.4);
+        this.height = baseSize * (config?.heightRatio ?? 1.2);
+        this.depth = baseSize * (config?.depthRatio ?? 1.5);
         this.body = new MyCube(scene);
 
         this.material = new CGFappearance(scene);
