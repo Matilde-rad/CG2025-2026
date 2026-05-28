@@ -52,7 +52,7 @@ export class MyScene extends CGFscene {
             path:    new PathView(this, CONFIG.paths, CONFIG.terrain),
         };
 
-        this.views.path.buildMeshes(this.game.world.paths);
+        this.views.path.buildMeshes(this.game.world.pathField.edges);
 
         loadHeightmap(CONFIG.terrain.heightmapPath, data => {
             this.game.world.terrain.heightData = data;
@@ -104,7 +104,7 @@ export class MyScene extends CGFscene {
     restart() {
         const oldHeightData = this.game.world.terrain.heightData;
         this.game.reset(PrairieLayout.seed(this.game.config));
-        this.views.path.buildMeshes(this.game.world.paths);
+        this.views.path.buildMeshes(this.game.world.pathField.edges);
         if (oldHeightData) {
             this.game.world.terrain.heightData = oldHeightData;
             this._bakeGroundHeights();

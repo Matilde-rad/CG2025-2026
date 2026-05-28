@@ -1,7 +1,10 @@
+import { findFreePosition } from '../game/spawnSampler.js';
+
 export class BaleSpawner {
     constructor(config) {
         this.cfg         = config.bales;
         this.terrainCfg  = config.terrain;
+        this.wagonRadius = config.collision.wagonRadius;
     }
 
     tick(world, dt, input, events) {
@@ -12,20 +15,29 @@ export class BaleSpawner {
             bale.respawnIn -= dt;
             if (bale.respawnIn > 0) continue;
 
-            const { x, z } = this._randomPos(spread);
-            bale.position  = { x, y: 0, z };
+            const obstacles = [
+                { position: world.barn.position,  radius: world.barn.deliveryZoneRadius },
+                { position: world.wagon.position, radius: this.wagonRadius },
+                ...world.rocks,
+            ];
+            for (const b of world.bales) {
+                if (b === bale || !b.visible) continue;
+                obstacles.push({ position: b.position, radius: this.cfg.radius });
+            }
+            const pos = findFreePosition({
+                spread,
+                pathField: world.pathField,
+                obstacles,
+                radius: this.cfg.radius,
+            });
+            if (!pos) {
+                bale.respawnIn = this.cfg.respawnRetryDelay;
+                continue;
+            }
+            bale.position  = { x: pos.x, y: 0, z: pos.z };
             bale.visible   = true;
             bale.respawnIn = null;
             events.push({ type: 'bale_spawned', baleId: bale.id });
         }
-    }
-
-    _randomPos(spread) {
-        let x, z;
-        do {
-            x = (Math.random() - 0.5) * spread;
-            z = (Math.random() - 0.5) * spread;
-        } while (Math.hypot(x, z) < this.cfg.minDistFromOrigin);
-        return { x, z };
     }
 }
