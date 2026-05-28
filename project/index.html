@@ -4,64 +4,488 @@
     <meta charset="UTF-8">
     <title>CGRA Project - Prairie Survival</title>
     <link rel="icon" href="data:,">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rye&family=Special+Elite&display=swap" rel="stylesheet">
     <style>
-        body, html {
-            border: 0;
-            padding: 0;
-            margin: 0;
-            overflow: hidden;
+        /* ── Reset ───────────────────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; }
+        body, html { border: 0; padding: 0; margin: 0; overflow: hidden; }
+        canvas { width: 100%; height: 100%; }
+
+        /* ── Design tokens ───────────────────────────────────────── */
+        :root {
+            --wood-dark:      #2C1008;
+            --wood-mid:       #6B3010;
+            --wood-light:     #8B4513;
+            --gold:           #C9933A;
+            --gold-bright:    #F0C040;
+            --parchment:      #F2E0C0;
+            --parchment-dark: #B8956A;
+            --panel-bg:       rgba(15, 6, 2, 0.88);
+            --text-shadow:    1px 1px 4px rgba(0, 0, 0, 0.95);
+            --hp-red:         #B22222;
+            --hp-crimson:     #C41E3A;
         }
-        canvas {
-            width: 100%;
-            height: 100%;
-        }
-        #gameover-overlay {
-            position: fixed;
-            inset: 0;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            background: rgba(0, 0, 0, 0.55);
-            color: #fff;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            pointer-events: none;
-            z-index: 10;
-        }
-        #gameover-overlay.visible { display: flex; }
-        #gameover-overlay .title {
-            font-size: 72px;
-            font-weight: 700;
-            letter-spacing: 4px;
-            text-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
-        }
-        #gameover-overlay .subtitle {
-            margin-top: 16px;
-            font-size: 18px;
-            opacity: 0.85;
-        }
+
+        /* ── Screen flash effects (preserved from original) ──────── */
         .screen-flash {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            opacity: 0;
-            z-index: 5;
+            position: fixed; inset: 0;
+            pointer-events: none; opacity: 0; z-index: 5;
             mix-blend-mode: screen;
         }
         #damage-flash {
-            background: radial-gradient(ellipse at center, transparent 35%, rgba(220, 30, 30, 0.95) 100%);
+            background: radial-gradient(ellipse at center,
+                transparent 28%, rgba(220, 30, 30, 0.92) 100%);
         }
         #restore-flash {
-            background: radial-gradient(ellipse at center, transparent 35%, rgba(50, 220, 90, 0.95) 100%);
+            background: radial-gradient(ellipse at center,
+                transparent 28%, rgba(50, 220, 90, 0.88) 100%);
         }
+
+        /* ── Ambient vignette ────────────────────────────────────── */
+        #vignette {
+            position: fixed; inset: 0; pointer-events: none; z-index: 1;
+            background: radial-gradient(ellipse at center,
+                transparent 52%, rgba(8, 3, 0, 0.52) 100%);
+        }
+
+        /* ── Low-HP warning vignette ─────────────────────────────── */
+        #low-hp-vignette {
+            position: fixed; inset: 0; pointer-events: none; z-index: 4;
+            background: radial-gradient(ellipse at center,
+                transparent 38%, rgba(150, 0, 0, 0.40) 100%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        #low-hp-vignette.active {
+            opacity: 1;
+            animation: low-hp-breathe 1.2s ease-in-out infinite;
+        }
+        @keyframes low-hp-breathe {
+            0%, 100% { opacity: 0.45; }
+            50%       { opacity: 1.00; }
+        }
+
+        /* ── HUD root ────────────────────────────────────────────── */
+        #hud {
+            position: fixed; inset: 0;
+            pointer-events: none; z-index: 8;
+            font-family: 'Special Elite', 'Courier New', Georgia, serif;
+        }
+
+        /* ── Panel base ──────────────────────────────────────────── */
+        .hud-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--wood-mid);
+            border-radius: 6px;
+            padding: 10px 14px;
+            position: relative;
+            box-shadow:
+                0 0 0 1px var(--wood-dark),
+                inset 0 1px 0 rgba(201, 147, 58, 0.18),
+                0 4px 20px rgba(0, 0, 0, 0.65);
+        }
+        /* Gold top-edge accent line */
+        .hud-panel::before {
+            content: '';
+            position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            border-radius: 6px 6px 0 0;
+        }
+
+        /* ── Small caps label ────────────────────────────────────── */
+        .hud-label {
+            font-family: 'Rye', Georgia, 'Times New Roman', serif;
+            font-size: 9px;
+            letter-spacing: 2.5px;
+            color: var(--parchment-dark);
+            text-transform: uppercase;
+            text-shadow: var(--text-shadow);
+            margin-bottom: 6px;
+            user-select: none;
+        }
+
+        /* ══ HEALTH PANEL (top-left) ════════════════════════════════ */
+        #hud-health {
+            position: absolute;
+            top: 16px; left: 16px;
+            min-width: 230px;
+        }
+
+        #health-bar-track {
+            width: 100%;
+            height: 14px;
+            background: rgba(0, 0, 0, 0.70);
+            border-radius: 3px;
+            border: 1px solid var(--wood-dark);
+            overflow: hidden;
+            position: relative;
+        }
+        #health-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg,
+                var(--hp-red) 0%, var(--hp-crimson) 55%, #E55A72 100%);
+            border-radius: 2px;
+            transition: width 0.20s ease-out, background 0.6s ease;
+            position: relative;
+        }
+        /* Shine strip on bar */
+        #health-bar::after {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0;
+            height: 38%;
+            background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.18) 0%, transparent 100%);
+            border-radius: 2px 2px 0 0;
+        }
+        /* Low-HP pulse */
+        #health-bar.low {
+            background: linear-gradient(90deg, #6B0000, #B22222, #DC143C);
+            animation: hp-pulse 0.7s ease-in-out infinite alternate;
+        }
+        @keyframes hp-pulse {
+            from { box-shadow: none; }
+            to   { box-shadow: 0 0 10px rgba(220, 20, 60, 0.9),
+                               0 0 3px  rgba(220, 20, 60, 0.5) inset; }
+        }
+
+        /* HP number row */
+        #hp-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-top: 5px;
+        }
+        #health-value {
+            font-family: 'Rye', Georgia, serif;
+            font-size: 22px;
+            color: var(--parchment);
+            text-shadow: var(--text-shadow);
+            line-height: 1;
+        }
+        #health-suffix {
+            font-size: 11px;
+            color: var(--parchment-dark);
+            text-shadow: var(--text-shadow);
+        }
+
+        /* Last-event strip under the bar */
+        #hp-events {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 7px;
+            padding-top: 6px;
+            border-top: 1px solid rgba(139, 69, 19, 0.35);
+        }
+        .hp-event-cell {
+            display: flex; flex-direction: column; gap: 1px;
+        }
+        .hp-event-label {
+            font-size: 8px;
+            letter-spacing: 1.5px;
+            color: var(--parchment-dark);
+            text-transform: uppercase;
+            opacity: 0.75;
+        }
+        .hp-event-val {
+            font-size: 13px;
+            font-weight: bold;
+            text-shadow: var(--text-shadow);
+            transition: opacity 0.3s ease;
+        }
+        #last-dmg-val  { color: #FF5050; }
+        #last-heal-val { color: #50D890; }
+
+        /* ══ SCORE PANEL (top-centre) ══════════════════════════════ */
+        #hud-score {
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            min-width: 140px;
+            text-align: center;
+        }
+        #score-value {
+            font-family: 'Rye', Georgia, serif;
+            font-size: 30px;
+            color: var(--gold-bright);
+            text-shadow: 0 0 12px rgba(201, 147, 58, 0.55), var(--text-shadow);
+            letter-spacing: 4px;
+            line-height: 1;
+        }
+
+        /* ══ HAY PANEL (bottom-center) ══════════════════════════════ */
+        #hud-hay {
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+        }
+        #hud-hay .hud-panel {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            padding: 8px 20px;
+        }
+        .hay-stat {
+            display: flex; flex-direction: column;
+            align-items: center; gap: 2px;
+            padding: 0 18px;
+        }
+        .hay-stat-val {
+            font-family: 'Rye', Georgia, serif;
+            font-size: 26px;
+            color: var(--parchment);
+            text-shadow: var(--text-shadow);
+            line-height: 1;
+        }
+        .hay-stat-label {
+            font-size: 8px;
+            letter-spacing: 2px;
+            color: var(--parchment-dark);
+            text-transform: uppercase;
+        }
+        .hay-icon-row {
+            font-size: 18px;
+            line-height: 1;
+            color: var(--parchment-dark);
+            margin-bottom: 2px;
+        }
+        .hay-divider {
+            width: 1px;
+            height: 44px;
+            background: linear-gradient(180deg,
+                transparent, var(--gold), transparent);
+            flex-shrink: 0;
+        }
+
+        /* ══ FLOATING INDICATORS ════════════════════════════════════ */
+        #float-indicators {
+            position: fixed; inset: 0;
+            pointer-events: none; z-index: 9;
+        }
+        .float-num {
+            position: absolute;
+            font-family: 'Special Elite', 'Courier New', serif;
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.9);
+            animation: float-up 1.5s ease-out forwards;
+            white-space: nowrap;
+            user-select: none;
+        }
+        .float-damage { color: #FF5050; }
+        .float-heal   { color: #50E890; }
+        @keyframes float-up {
+            0%   { opacity: 1;   transform: translateY(0)    scale(1.15); }
+            15%  { opacity: 1;   transform: translateY(-14px) scale(1); }
+            75%  { opacity: 0.85; transform: translateY(-48px); }
+            100% { opacity: 0;   transform: translateY(-70px); }
+        }
+
+        /* ══ GAME OVER OVERLAY ══════════════════════════════════════ */
+        #gameover-overlay {
+            position: fixed; inset: 0;
+            display: none;
+            align-items: center; justify-content: center; flex-direction: column;
+            background: rgba(8, 3, 0, 0.80);
+            pointer-events: none; z-index: 10;
+        }
+        #gameover-overlay.visible { display: flex; }
+
+        #gameover-frame {
+            border: 2px solid var(--gold);
+            border-radius: 10px;
+            background: rgba(18, 7, 2, 0.95);
+            padding: 44px 64px;
+            text-align: center;
+            position: relative;
+            pointer-events: auto;
+            box-shadow:
+                0 0 0 1px var(--wood-dark),
+                0 0 50px rgba(201, 147, 58, 0.25),
+                0 10px 50px rgba(0, 0, 0, 0.85);
+        }
+        #gameover-frame::before {
+            content: '';
+            position: absolute; top: 0; left: 15%; right: 15%; height: 2px;
+            background: linear-gradient(90deg,
+                transparent, var(--gold-bright), transparent);
+            border-radius: 10px 10px 0 0;
+        }
+        #gameover-frame::after {
+            content: '';
+            position: absolute; bottom: 0; left: 15%; right: 15%; height: 2px;
+            background: linear-gradient(90deg,
+                transparent, var(--gold-bright), transparent);
+            border-radius: 0 0 10px 10px;
+        }
+        #gameover-title {
+            font-family: 'Rye', Georgia, 'Times New Roman', serif;
+            font-size: 62px;
+            color: var(--gold-bright);
+            letter-spacing: 7px;
+            text-shadow:
+                0 0 24px rgba(201, 147, 58, 0.65),
+                2px 2px 0 rgba(0, 0, 0, 0.85);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+        #gameover-subtitle {
+            font-family: 'Special Elite', Georgia, serif;
+            font-size: 14px;
+            color: var(--parchment-dark);
+            letter-spacing: 2px;
+            text-shadow: var(--text-shadow);
+            font-style: italic;
+            margin-bottom: 28px;
+        }
+        #gameover-stats {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(201, 147, 58, 0.28);
+        }
+        .go-stat {
+            display: flex; flex-direction: column;
+            align-items: center; gap: 5px;
+        }
+        .go-stat-val {
+            font-family: 'Rye', Georgia, serif;
+            font-size: 30px;
+            color: var(--gold-bright);
+            text-shadow: var(--text-shadow);
+        }
+        .go-stat-label {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--parchment-dark);
+            text-transform: uppercase;
+        }
+        /* ── Restart button (game over screen) ─────────────────── */
+        #go-restart-btn {
+            pointer-events: auto;
+            cursor: pointer;
+            display: block;
+            margin: 28px auto 0;
+            background: linear-gradient(180deg, #7C3A10 0%, #4A1E06 100%);
+            border: 2px solid var(--gold);
+            border-radius: 4px;
+            color: var(--parchment);
+            font-family: 'Rye', Georgia, serif;
+            font-size: 15px;
+            letter-spacing: 3px;
+            padding: 12px 36px;
+            text-shadow: var(--text-shadow);
+            box-shadow:
+                0 0 0 1px var(--wood-dark),
+                0 4px 14px rgba(0, 0, 0, 0.7);
+            transition: background 0.15s ease, box-shadow 0.15s ease,
+                        transform 0.08s ease;
+        }
+        #go-restart-btn:hover {
+            background: linear-gradient(180deg, #A0522D 0%, #6B3010 100%);
+            box-shadow:
+                0 0 0 1px var(--wood-dark),
+                0 0 20px rgba(201, 147, 58, 0.45),
+                0 4px 14px rgba(0, 0, 0, 0.7);
+        }
+        #go-restart-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 0 0 1px var(--wood-dark), 0 2px 8px rgba(0, 0, 0, 0.7);
+        }
+
     </style>
 </head>
 <body>
-    <div id="damage-flash" class="screen-flash"></div>
+    <!-- Screen flash effects -->
+    <div id="damage-flash"  class="screen-flash"></div>
     <div id="restore-flash" class="screen-flash"></div>
+
+    <!-- Ambient + low-HP vignettes -->
+    <div id="vignette"></div>
+    <div id="low-hp-vignette"></div>
+
+    <!-- ═══════════════════ HUD ═══════════════════ -->
+    <div id="hud">
+
+        <!-- Health panel — top-left -->
+        <div id="hud-health">
+            <div class="hud-panel">
+                <div class="hud-label">&#9829; Health</div>
+                <div id="health-bar-track">
+                    <div id="health-bar"></div>
+                </div>
+                <div id="hp-row">
+                    <span id="health-value">100</span>
+                    <span id="health-suffix">/ 100 HP</span>
+                </div>
+                <div id="hp-events">
+                    <div class="hp-event-cell">
+                        <span class="hp-event-label">Last hit</span>
+                        <span class="hp-event-val" id="last-dmg-val">--</span>
+                    </div>
+                    <div class="hp-event-cell" style="text-align:right">
+                        <span class="hp-event-label">Last heal</span>
+                        <span class="hp-event-val" id="last-heal-val">--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Score / timer — top-right -->
+        <div id="hud-score">
+            <div class="hud-panel">
+                <div class="hud-label" style="text-align:center">&#9733; Score</div>
+                <div id="score-value">0</div>
+            </div>
+        </div>
+
+        <!-- Hay bales — bottom-center -->
+        <div id="hud-hay">
+            <div class="hud-panel">
+                <div class="hay-stat">
+                    <div class="hay-icon-row">&#9783;</div>
+                    <div class="hay-stat-val" id="carrying-value">0</div>
+                    <div class="hay-stat-label">Carrying</div>
+                </div>
+                <div class="hay-divider"></div>
+                <div class="hay-stat">
+                    <div class="hay-icon-row">&#8962;</div>
+                    <div class="hay-stat-val" id="delivered-value">0</div>
+                    <div class="hay-stat-label">Delivered</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating damage/heal numbers -->
+        <div id="float-indicators"></div>
+
+    </div><!-- /#hud -->
+
+    <!-- ═══════════════ GAME OVER ══════════════════ -->
     <div id="gameover-overlay">
-        <div class="title">GAME OVER</div>
+        <div id="gameover-frame">
+            <div id="gameover-title">GAME OVER</div>
+            <div id="gameover-subtitle">The prairie claims another soul&hellip;</div>
+            <div id="gameover-stats">
+                <div class="go-stat">
+                    <span class="go-stat-val" id="go-time">0</span>
+                    <span class="go-stat-label">Score</span>
+                </div>
+                <div class="go-stat">
+                    <span class="go-stat-val" id="go-delivered">0</span>
+                    <span class="go-stat-label">Bales Delivered</span>
+                </div>
+            </div>
+            <button id="go-restart-btn">&#9654; Play Again</button>
+        </div>
     </div>
+
     <script type="module" src="main.js"></script>
 </body>
 </html>

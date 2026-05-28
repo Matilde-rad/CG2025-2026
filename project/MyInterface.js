@@ -9,17 +9,18 @@ export class MyInterface extends CGFinterface {
         const ds = this.scene.displayState;
 
         this.gui.add(this.scene, 'displayAxis').name('Display Axis');
+        this.gui.add(ds, 'restart').name('Restart Game');
 
-        const status = this.gui.addFolder('Status');
-        status.add(ds, 'score').listen().name('Score (s)');
-        status.add(ds, 'hp', 0, 100).step(1).listen().name('HP');
-        status.add(ds, 'lastDamage',  0, 15).step(0.1).listen().name('Damage flash');
-        status.add(ds, 'lastRestore', 0, 50).step(0.1).listen().name('Restore flash');
-        status.add(ds, 'carrying', 0, 20).step(1).listen().name('Carrying');
-        status.add(ds, 'balesDelivered').listen().name('Delivered');
-        status.add(ds, 'phase').listen().name('Phase');
-        status.add(ds, 'restart').name('Restart');
-        status.open();
+        // Debug folder — collapsed by default; HUD displays the same info in-world
+        const dbg = this.gui.addFolder('Debug / Status');
+        dbg.add(ds, 'hp',            0, 100).step(1).listen().name('HP');
+        dbg.add(ds, 'score'                ).listen().name('Score (s)');
+        dbg.add(ds, 'carrying',      0,  20).step(1).listen().name('Carrying');
+        dbg.add(ds, 'balesDelivered'       ).listen().name('Delivered');
+        dbg.add(ds, 'lastDamage',    0,  15).step(0.1).listen().name('Last damage');
+        dbg.add(ds, 'lastRestore',   0,  50).step(0.1).listen().name('Last restore');
+        dbg.add(ds, 'phase'                ).listen().name('Phase');
+        // dbg.open() — intentionally closed; HUD is primary display
 
         return true;
     }

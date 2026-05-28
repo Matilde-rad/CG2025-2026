@@ -76,9 +76,28 @@ export class MyScene extends CGFscene {
             phase: 'playing',
             restart: () => this.restart(),
         };
-        this._overlayEl = document.getElementById('gameover-overlay');
+
+        // Persistent DOM overlays
+        this._overlayEl      = document.getElementById('gameover-overlay');
         this._damageFlashEl  = document.getElementById('damage-flash');
         this._restoreFlashEl = document.getElementById('restore-flash');
+
+        // HUD elements
+        this._healthBarEl   = document.getElementById('health-bar');
+        this._healthValEl   = document.getElementById('health-value');
+        this._scoreValEl    = document.getElementById('score-value');
+        this._carryingEl    = document.getElementById('carrying-value');
+        this._deliveredEl   = document.getElementById('delivered-value');
+        this._lastDmgEl     = document.getElementById('last-dmg-val');
+        this._lastHealEl    = document.getElementById('last-heal-val');
+        this._lowHpVigEl    = document.getElementById('low-hp-vignette');
+        this._floatEl       = document.getElementById('float-indicators');
+
+        // Last-event display state
+        this._lastDmgAmt    = 0;
+        this._lastDmgTimer  = 0;
+        this._lastHealAmt   = 0;
+        this._lastHealTimer = 0;
     }
 
     restart() {
@@ -89,6 +108,8 @@ export class MyScene extends CGFscene {
             this.views.path.buildMeshes(this.game.world.paths, this.game.world.terrain);
             this._bakeGroundHeights();
         }
+        this._lastDmgTimer  = 0;
+        this._lastHealTimer = 0;
     }
 
     // Rocks, flowers, barn, and the demo wheel never move — bake their
@@ -180,20 +201,80 @@ export class MyScene extends CGFscene {
         const rs = this.game.world.runState;
         const w  = this.game.world.wagon;
         const ds = this.displayState;
-        ds.hp = rs.hp;
-        ds.score = Math.floor(rs.timer);
-        ds.balesDelivered = rs.balesDelivered;
-        ds.carrying = w.carriedBales.length;
-        ds.phase = rs.phase;
 
+        // Detect gameover transition before overwriting ds.phase
+        const justGameOver = rs.phase === 'gameover' && ds.phase !== 'gameover';
+
+        ds.hp            = rs.hp;
+        ds.score         = Math.floor(rs.timer);
+        ds.balesDelivered = rs.balesDelivered;
+        ds.carrying      = w.carriedBales.length;
+        ds.phase         = rs.phase;
+
+        // Process events — accumulate flash values and spawn floating indicators
         for (const e of events) {
-            if (e.type === 'wagon_hit_rock') ds.lastDamage  = Math.max(ds.lastDamage,  e.damage);
-            if (e.type === 'bale_delivered') ds.lastRestore = Math.max(ds.lastRestore, e.hpGained);
+            if (e.type === 'wagon_hit_rock') {
+                ds.lastDamage       = Math.max(ds.lastDamage, e.damage);
+                this._lastDmgAmt    = Math.round(e.damage);
+                this._lastDmgTimer  = 3.5;
+                this._spawnFloat(`-${this._lastDmgAmt} HP`, 'float-damage');
+            }
+            if (e.type === 'bale_delivered') {
+                ds.lastRestore      = Math.max(ds.lastRestore, e.hpGained);
+                this._lastHealAmt   = Math.round(e.hpGained);
+                this._lastHealTimer = 3.5;
+                this._spawnFloat(`+${this._lastHealAmt} HP`, 'float-heal');
+            }
         }
+
+        // Flash decay
         const decay = 30;
         ds.lastDamage  = Math.max(0, ds.lastDamage  - decay * dt);
         ds.lastRestore = Math.max(0, ds.lastRestore - decay * dt);
 
+        // Last-event timer decay
+        this._lastDmgTimer  = Math.max(0, this._lastDmgTimer  - dt);
+        this._lastHealTimer = Math.max(0, this._lastHealTimer - dt);
+
+        // ── Health bar ──────────────────────────────────────────
+        const hpPct = Math.round(ds.hp);
+        if (this._healthBarEl) {
+            this._healthBarEl.style.width = hpPct + '%';
+            this._healthBarEl.classList.toggle('low', ds.hp < 25);
+        }
+        if (this._healthValEl) this._healthValEl.textContent = hpPct;
+
+        // ── Low-HP vignette ─────────────────────────────────────
+        if (this._lowHpVigEl) this._lowHpVigEl.classList.toggle('active', ds.hp < 25);
+
+        // ── Score / timer ────────────────────────────────────────
+        if (this._scoreValEl) this._scoreValEl.textContent = ds.score;
+
+        // ── Hay counters ─────────────────────────────────────────
+        if (this._carryingEl)  this._carryingEl.textContent  = ds.carrying;
+        if (this._deliveredEl) this._deliveredEl.textContent = ds.balesDelivered;
+
+        // ── Last-event strip ─────────────────────────────────────
+        if (this._lastDmgEl) {
+            if (this._lastDmgTimer > 0) {
+                this._lastDmgEl.textContent = `-${this._lastDmgAmt} HP`;
+                this._lastDmgEl.style.opacity = Math.min(1, this._lastDmgTimer / 0.4).toFixed(2);
+            } else {
+                this._lastDmgEl.textContent  = '--';
+                this._lastDmgEl.style.opacity = '0.35';
+            }
+        }
+        if (this._lastHealEl) {
+            if (this._lastHealTimer > 0) {
+                this._lastHealEl.textContent = `+${this._lastHealAmt} HP`;
+                this._lastHealEl.style.opacity = Math.min(1, this._lastHealTimer / 0.4).toFixed(2);
+            } else {
+                this._lastHealEl.textContent  = '--';
+                this._lastHealEl.style.opacity = '0.35';
+            }
+        }
+
+        // ── Overlay & flashes ─────────────────────────────────────
         if (this._overlayEl) {
             this._overlayEl.classList.toggle('visible', rs.phase === 'gameover');
         }
@@ -203,6 +284,38 @@ export class MyScene extends CGFscene {
         if (this._restoreFlashEl) {
             this._restoreFlashEl.style.opacity = Math.min(1, ds.lastRestore / 30);
         }
+
+        // ── Game over final stats ─────────────────────────────────
+        if (justGameOver) this._showGameOverStats(rs);
+    }
+
+    _fmtTime(secs) {
+        const m = Math.floor(secs / 60);
+        const s = Math.floor(secs % 60);
+        return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    _showGameOverStats(rs) {
+        const elTime = document.getElementById('go-time');
+        const elDel  = document.getElementById('go-delivered');
+        if (elTime) elTime.textContent = Math.floor(rs.timer);
+        if (elDel)  elDel.textContent  = rs.balesDelivered;
+
+        // Wire the in-screen restart button each time gameover fires
+        const btn = document.getElementById('go-restart-btn');
+        if (btn) btn.onclick = () => this.restart();
+    }
+
+    _spawnFloat(text, cssClass) {
+        if (!this._floatEl) return;
+        const el = document.createElement('div');
+        el.className = `float-num ${cssClass}`;
+        el.textContent = text;
+        // Randomise position in the health-panel area (top-left)
+        el.style.left = (22 + Math.random() * 180) + 'px';
+        el.style.top  = (90 + Math.random() * 60)  + 'px';
+        this._floatEl.appendChild(el);
+        el.addEventListener('animationend', () => el.remove());
     }
 
     handleEvents(events) {
