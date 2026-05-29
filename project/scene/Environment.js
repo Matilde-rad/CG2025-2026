@@ -17,6 +17,15 @@ export class Environment {
         this.skyMat.setTextureWrap('REPEAT', 'REPEAT');
         this.skyShader = new CGFshader(scene.gl, config.skyShaderVert, config.skyShaderFrag);
 
+        this.cloudShader = new CGFshader(scene.gl, config.cloudShaderVert, config.cloudShaderFrag);
+        this.cloudShader.setUniformsValues({
+            uSoftness: config.cloudSoftness,
+            uDensity: config.cloudDensity,
+            uBaseColor: config.cloudBaseColor,
+            uShadowColor: config.cloudShadowColor,
+        });
+        this._cloudFrameUniforms = { uTime: 0 };
+
         this.sun = new MySphere(scene, config.sunSlices, config.sunStacks);
         this.sunMat = new CGFappearance(scene);
         this.sunMat.setAmbient(1.0, 0.95, 0.5, 1);
@@ -25,24 +34,34 @@ export class Environment {
         this.sunMat.setEmission(1.0, 0.98, 0.6, 1);
         this.sunMat.setShininess(100);
 
-        this.clouds = [];
-        // Fixed positions for clouds, but they generate randomly
-        const cloudPositions = [
-            { x: -30, y: 150, z: 20 },
-            { x: 25, y: 160, z: -35 },
-            { x: 0, y: 140, z: 40 },
-            { x: -40, y: 170, z: -20 },
-            { x: 35, y: 145, z: 30 }
-        ];
+        const wind = config.cloudWindDir;
+        const wlen = Math.max(Math.hypot(wind[0], wind[2]), 1e-6);
+        this._windX = wind[0] / wlen;
+        this._windZ = wind[2] / wlen;
 
-        for (let i = 0; i < Math.min(config.numClouds, cloudPositions.length); i++) {
-            const pos = cloudPositions[i];
+        const halfP = config.cloudWrapHalfRange;
+        const halfQ = config.cloudPerpHalfRange;
+        const fade = config.cloudFadeBand;
+        const visibleP = Math.max(halfP - fade, 1);
+
+        this.clouds = [];
+        for (let i = 0; i < config.numClouds; i++) {
+            const shape = config.cloudShapes[Math.floor(Math.random() * config.cloudShapes.length)];
             const scale = config.cloudScaleMin + Math.random() * (config.cloudScaleMax - config.cloudScaleMin);
-            const iterations = config.cloudIterMin + Math.floor(Math.random() * (config.cloudIterMax - config.cloudIterMin + 1));
+            const bobAmp = config.cloudBobAmpMin + Math.random() * (config.cloudBobAmpMax - config.cloudBobAmpMin);
+
+            const parallel = -visibleP + Math.random() * (2 * visibleP);
+            const perp = -halfQ + Math.random() * (2 * halfQ);
+            const x = parallel * this._windX - perp * this._windZ;
+            const z = parallel * this._windZ + perp * this._windX;
+            const y = config.cloudYMin + Math.random() * (config.cloudYMax - config.cloudYMin);
+
             this.clouds.push({
-                view: new CloudView(scene, iterations, config),
-                pos: [pos.x, pos.y, pos.z],
+                view: new CloudView(scene, shape, config),
+                basePos: [x, y, z],
                 scale,
+                bobPhase: Math.random() * Math.PI * 2,
+                bobAmp,
             });
         }
     }
@@ -65,16 +84,48 @@ export class Environment {
         this.sun.display();
         scene.popMatrix();
 
-        const driftAngle = t * cfg.cloudDriftSpeed;
-        scene.pushMatrix();
-        scene.rotate(driftAngle, 0, 1, 0);
+        const sec = t / 1000.0;
+        const wxn = this._windX;
+        const wzn = this._windZ;
+        const drift = cfg.cloudDriftSpeed * sec;
+        const half = cfg.cloudWrapHalfRange;
+        const span = 2 * half;
+        const fadeBand = Math.max(cfg.cloudFadeBand, 1e-3);
+        const gl = scene.gl;
+
+        scene.setActiveShader(this.cloudShader);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+
+        this._cloudFrameUniforms.uTime = sec % 6283.185;
+        this.cloudShader.setUniformsValues(this._cloudFrameUniforms);
+
         for (const c of this.clouds) {
+            const baseX = c.basePos[0];
+            const baseZ = c.basePos[2];
+            const baseParallel = baseX * wxn + baseZ * wzn;
+            const basePerp = -baseX * wzn + baseZ * wxn;
+
+            const parallel = baseParallel + drift;
+            const wrapped = ((parallel + half) % span + span) % span - half;
+
+            const x = wrapped * wxn - basePerp * wzn;
+            const z = wrapped * wzn + basePerp * wxn;
+            const y = c.basePos[1] + Math.sin(sec * cfg.cloudBobFreq + c.bobPhase) * c.bobAmp;
+
+            const distFromEdge = half - Math.abs(wrapped);
+            const opacity = Math.max(0, Math.min(1, distFromEdge / fadeBand));
+
             scene.pushMatrix();
-            scene.translate(c.pos[0], c.pos[1], c.pos[2]);
+            scene.translate(x, y, z);
             scene.scale(c.scale, c.scale, c.scale);
-            c.view.render(scene, t);
+            c.view.draw(this.cloudShader, opacity);
             scene.popMatrix();
         }
-        scene.popMatrix();
+
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+        scene.setActiveShader(scene.defaultShader);
     }
 }
