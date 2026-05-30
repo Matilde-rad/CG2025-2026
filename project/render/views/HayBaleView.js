@@ -23,6 +23,8 @@ export class HayBaleView {
         this.material.apply();
     }
 
+    stopRender() {}
+
     render(bale, scene) {
         scene.scale(this.width, this.height, this.depth);
         this.body.display();
