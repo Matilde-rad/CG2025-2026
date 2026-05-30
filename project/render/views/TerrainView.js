@@ -42,15 +42,20 @@ class TerrainMesh extends CGFobject {
 }
 
 export class TerrainView {
-    constructor(scene, config) {
+    constructor(scene, config, pathMask) {
         this.mesh = new TerrainMesh(scene, config.size, config.divs);
         this.shader = new CGFshader(scene.gl, config.shaderVert, config.shaderFrag);
         this.texture = new CGFtexture(scene, config.surfacePath);
+        this.dirt = new CGFtexture(scene, config.dirtPath);
         this.heightMap = new CGFtexture(scene, config.heightmapPath);
+        this.pathMask = pathMask;
         this.uniforms = {
             uSampler: 0,
             heightMap: 1,
+            uDirt: 2,
+            uPathMask: 3,
             uTileFactor: config.tileFactor,
+            uDirtTile: config.dirtTileFactor,
         };
     }
 
@@ -58,6 +63,8 @@ export class TerrainView {
         scene.setActiveShader(this.shader);
         this.texture.bind(0);
         this.heightMap.bind(1);
+        this.dirt.bind(2);
+        this.pathMask.bind(3);
         this.shader.setUniformsValues(this.uniforms);
         this.mesh.display();
         scene.setActiveShader(scene.defaultShader);

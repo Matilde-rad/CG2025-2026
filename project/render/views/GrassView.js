@@ -71,16 +71,16 @@ export class GrassView {
         this._ready    = false;
     }
 
-    buildBlades(terrain) {
+    buildBlades(terrain, pathField) {
         const cfg = this._cfg;
         const greenBlades = this._generatePatch(
             cfg.patchCount,    cfg.bladesPerPatch,
-            cfg.patchRadius,   terrain,
+            cfg.patchRadius,   terrain, pathField,
             cfg.bladeHeightMin, cfg.bladeHeightMax
         );
         const dryBlades = this._generatePatch(
             cfg.dryPatchCount,  cfg.dryBladesPerPatch,
-            cfg.dryPatchRadius, terrain,
+            cfg.dryPatchRadius, terrain, pathField,
             cfg.dryBladeHeightMin, cfg.dryBladeHeightMax
         );
         this.greenMesh = new GrassFieldMesh(this._scene, greenBlades);
@@ -90,7 +90,7 @@ export class GrassView {
             greenBlades.length, 'green +', dryBlades.length, 'dry blades (2 merged draws/frame)');
     }
 
-    _generatePatch(patchCount, bladesPerPatch, patchRadius, terrain, hMin, hMax) {
+    _generatePatch(patchCount, bladesPerPatch, patchRadius, terrain, pathField, hMin, hMax) {
         const blades = [];
         const spread = terrain.size * 0.68;
         for (let p = 0; p < patchCount; p++) {
@@ -101,6 +101,7 @@ export class GrassView {
                 const d = patchRadius * Math.sqrt(Math.random());
                 const x = cx + Math.cos(a) * d;
                 const z = cz + Math.sin(a) * d;
+                if (pathField && pathField.containsPoint(x, z)) continue;
                 blades.push({
                     x, y: terrain.heightAt(x, z), z,
                     scaleY: hMin + Math.random() * (hMax - hMin),

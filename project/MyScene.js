@@ -4,6 +4,7 @@ import { PrairieLayout } from './game/PrairieLayout.js';
 import { Game } from './game/Game.js';
 import { Environment } from './scene/Environment.js';
 import { loadHeightmap } from './scene/loadHeightmap.js';
+import { PathMask } from './scene/PathMask.js';
 import { TerrainView } from './render/views/TerrainView.js';
 import { WagonView } from './render/views/WagonView.js';
 import { WheelView } from './render/views/WheelView.js';
@@ -15,7 +16,6 @@ import { BarnView } from './render/views/BarnView.js';
 import { DeliveryRingView } from './render/views/DeliveryRingView.js';
 import { ArrowView } from './render/views/ArrowView.js';
 import { GrassView } from './render/views/GrassView.js';
-import { PathView } from './render/views/PathView.js';
 import { InputState } from './controls/InputState.js';
 import { chunkOf, chunkChebyshev } from './world/chunks.js';
 
@@ -38,8 +38,13 @@ export class MyScene extends CGFscene {
 
         this.axis = new CGFaxis(this);
         this.environment = new Environment(this, CONFIG.environment);
+        this.pathMask = new PathMask(this.gl, CONFIG.terrain.size, {
+            pathWidth: CONFIG.paths.width,
+        });
+        this.pathMask.build(this.game.world.pathField.edges);
+
         this.views = {
-            terrain: new TerrainView(this, CONFIG.terrain),
+            terrain: new TerrainView(this, CONFIG.terrain, this.pathMask),
             wagon:   new WagonView(this, CONFIG.wagon, CONFIG.axle, CONFIG.wheel ?? {}, CONFIG.inventory),
             wheel:   new WheelView(this, CONFIG.wheel ?? {}),
             flower:  new FlowerView(this, CONFIG.flower),
@@ -49,15 +54,12 @@ export class MyScene extends CGFscene {
             deliveryRing: new DeliveryRingView(this, CONFIG.barn),
             arrow:   new ArrowView(this, CONFIG.arrow),
             grass:   new GrassView(this, CONFIG.grass),
-            path:    new PathView(this, CONFIG.paths, CONFIG.terrain),
         };
-
-        this.views.path.buildMeshes(this.game.world.pathField.edges);
 
         loadHeightmap(CONFIG.terrain.heightmapPath, data => {
             this.game.world.terrain.heightData = data;
             this.views.deliveryRing.buildMesh(this.game.world.terrain, this.game.world.barn.position);
-            this.views.grass.buildBlades(this.game.world.terrain);
+            this.views.grass.buildBlades(this.game.world.terrain, this.game.world.pathField);
             this._bakeGroundHeights();
         });
 
@@ -104,7 +106,7 @@ export class MyScene extends CGFscene {
     restart() {
         const oldHeightData = this.game.world.terrain.heightData;
         this.game.reset(PrairieLayout.seed(this.game.config));
-        this.views.path.buildMeshes(this.game.world.pathField.edges);
+        this.pathMask.build(this.game.world.pathField.edges);
         if (oldHeightData) {
             this.game.world.terrain.heightData = oldHeightData;
             this._bakeGroundHeights();
@@ -143,9 +145,9 @@ export class MyScene extends CGFscene {
         this.lights[0].update();
     }
 
-    // Move the sun. Updates the config (so Environment.render sphere
-    // follows) and the directional light's world position. The per fame
-    // lights[0].update() loop pushes the new eye-space direction next frame.
+    // Updates both: the config (so the sun sphere in Environment.render
+    // follows) and the directional light. lights[0].update() picks up the
+    // new position next frame.
     setSunPosition(x, y, z) {
         const sp = CONFIG.environment.sunPosition;
         sp[0] = x; sp[1] = y; sp[2] = z;
@@ -367,11 +369,9 @@ export class MyScene extends CGFscene {
         this.loadIdentity();
         this.applyViewMatrix();
 
-        // CGFlight.update() transforms the light's world position by the
-        // current active matrix and writes uLight[0].position on the default
-        // shader. Custom shaders pick it up automatically when a view calls
-        // setActiveShader() — the library's importUniforms() reads the value
-        // back from the GPU and writes it to the new shader's matching slot.
+        // Pushes the eye-space sun direction to uLight[0].position on the
+        // active shader. setActiveShader carries it to custom shaders later
+        // via importUniforms, so this single call covers the whole frame.
         this.lights[0].update();
 
         if (this.displayAxis) this.axis.display();
@@ -381,7 +381,6 @@ export class MyScene extends CGFscene {
 
         this.environment.render(this, this.t);
         this.views.terrain.render(w.terrain, this);
-        this.views.path.render(this);
 
         this.views.rock.startRender(this);
         for (const rock of w.rocks) {
