@@ -15,7 +15,10 @@ export class CollisionSystem {
             if (distXZ(wagon.position, rock.position) < wR + rock.radius) {
                 events.push({ type: 'wagon_rock_overlap', rockIndex: i });
             }
+            this._pushOut(wagon.position, rock.position, wR + rock.radius);
         }
+
+        this._pushOut(wagon.position, world.barn.position, wR + world.barn.radius);
 
         for (const bale of world.bales) {
             if (!bale.visible) continue;
@@ -26,5 +29,17 @@ export class CollisionSystem {
 
         world.runState.inDeliveryZone =
             distXZ(wagon.position, world.barn.position) < wR + world.barn.deliveryZoneRadius;
+    }
+
+    // If the wagon is inside an obstacle, push it back out so the two
+    // circles just touch.
+    _pushOut(a, b, minDist) {
+        const dx = a.x - b.x;
+        const dz = a.z - b.z;
+        const d  = Math.hypot(dx, dz);
+        if (d >= minDist || d === 0) return;
+        const push = (minDist - d) / d;
+        a.x += dx * push;
+        a.z += dz * push;
     }
 }

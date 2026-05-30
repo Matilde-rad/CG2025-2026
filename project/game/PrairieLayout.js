@@ -22,7 +22,7 @@ export class PrairieLayout {
                 y: 0,
                 z: barn.position.z + Math.cos(barn.headingRad) * (barn.deliveryZoneRadius + 4),
             },
-            headingRad: barn.headingRad + Math.PI,
+            headingRad: barn.headingRad,
         };
         const barnExclusion  = { position: barn.position,  radius: barn.deliveryZoneRadius };
         const wagonExclusion = { position: wagon.position, radius: config.collision.wagonRadius };
