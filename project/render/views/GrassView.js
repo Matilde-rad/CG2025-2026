@@ -116,7 +116,8 @@ export class GrassView {
         if (!this._ready) return;
 
         this._uFrame.uTime = (t / 1000.0) % 628.318;
-        scene.setActiveShaderSimple(this.shader);
+       
+        scene.setActiveShader(this.shader);
         this.shader.setUniformsValues(this._uFrame);
         this.greenMesh.display();
         this.dryMesh.display();
