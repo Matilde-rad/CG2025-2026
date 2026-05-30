@@ -1,5 +1,5 @@
-import { CGFappearance } from '../../../lib/CGF.js';
-import { MyCylinder } from '../primitives/MyCylinder.js';
+import { CGFappearance } from '../../../../lib/CGF.js';
+import { MyCylinder } from '../../primitives/MyCylinder.js';
 
 export class WheelSpokes {
     constructor(scene, config) {

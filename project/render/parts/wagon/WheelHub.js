@@ -1,5 +1,5 @@
-import { CGFappearance } from '../../../lib/CGF.js';
-import { MySphere } from '../primitives/MySphere.js';
+import { CGFappearance } from '../../../../lib/CGF.js';
+import { MySphere } from '../../primitives/MySphere.js';
 
 export class WheelHub {
     constructor(scene, config) {

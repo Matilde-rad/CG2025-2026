@@ -1,5 +1,5 @@
-import { CGFappearance } from '../../../lib/CGF.js';
-import { MyCanopy } from '../primitives/MyCanopy.js';
+import { CGFappearance } from '../../../../lib/CGF.js';
+import { MyCanopy } from '../../primitives/MyCanopy.js';
 
 /**
  * The canvas top stretched between the front and back bows. The cross-section is
