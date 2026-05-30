@@ -131,8 +131,8 @@ export const CONFIG = {
         heightmapPath: 'textures/terrainMap.jpg',
         surfacePath: 'textures/grass.jpg',
         dirtPath: 'textures/brown_mud_dry_1k/brown_mud_dry_diff_1k.jpg',
-        tileFactor: 30,
-        dirtTileFactor: 80,
+        tileFactor: 20,
+        dirtTileFactor: 20,
         shaderVert: 'shaders/terrain.vert',
         shaderFrag: 'shaders/terrain.frag',
     },
@@ -318,16 +318,16 @@ export const CONFIG = {
         windSpeed:    2.0,
     },
     paths: {
-        width: 15,
+        width: 25,
         nodeCount: 30,
         nodeMinSeparation: 30,
         spreadFraction: 1.0,
         // Bend control: each MST edge gets pointsPerPath samples nudged
         // sideways by noise, with a sin envelope to keep endpoints fixed.
         pointsPerPath: 24,
-        noiseFreq: 0.015,
+        noiseFreq: 0.025,
         noiseAmplitude: 18,
-        amplitudePerLength: 0.2,
+        amplitudePerLength: 0.3,
     },
     arrow: {
         scale: 1.5,

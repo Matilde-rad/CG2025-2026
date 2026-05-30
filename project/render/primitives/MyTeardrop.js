@@ -109,15 +109,15 @@ export class MyTeardrop extends CGFobject {
         //
         // Per quad:    a = (i,   j)      b = (i,   j+1)
         //              c = (i+1, j)      d = (i+1, j+1)
-        // Triangles: (a, c, d) and (a, d, b).
+        // Triangles: (a, d, c) and (a, b, d).
         for (let i = 0; i < M; i++) {
             for (let j = 0; j < T; j++) {
                 const a = i       * (T + 1) + j;
                 const b = a + 1;
                 const c = (i + 1) * (T + 1) + j;
                 const d = c + 1;
-                this.indices.push(a, c, d);
-                this.indices.push(a, d, b);
+                this.indices.push(a, d, c);
+                this.indices.push(a, b, d);
             }
         }
 
