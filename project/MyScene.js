@@ -143,6 +143,15 @@ export class MyScene extends CGFscene {
         this.lights[0].update();
     }
 
+    // Move the sun. Updates the config (so Environment.render sphere
+    // follows) and the directional light's world position. The per fame
+    // lights[0].update() loop pushes the new eye-space direction next frame.
+    setSunPosition(x, y, z) {
+        const sp = CONFIG.environment.sunPosition;
+        sp[0] = x; sp[1] = y; sp[2] = z;
+        this.lights[0].setPosition(x, y, z, 0);
+    }
+
     update(t) {
         if (this._lastTime === null) { this._lastTime = t; return; }
         const dt = (t - this._lastTime) / 1000.0;
@@ -358,6 +367,13 @@ export class MyScene extends CGFscene {
         this.loadIdentity();
         this.applyViewMatrix();
 
+        // CGFlight.update() transforms the light's world position by the
+        // current active matrix and writes uLight[0].position on the default
+        // shader. Custom shaders pick it up automatically when a view calls
+        // setActiveShader() — the library's importUniforms() reads the value
+        // back from the GPU and writes it to the new shader's matching slot.
+        this.lights[0].update();
+
         if (this.displayAxis) this.axis.display();
         this.setDefaultAppearance();
 
@@ -399,7 +415,6 @@ export class MyScene extends CGFscene {
             this.views.bale.render(bale, this);
             this.popMatrix();
         }
-        this.views.bale.stopRender(this);
 
         const barnY = w.barn.groundY ?? 0;
 

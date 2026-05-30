@@ -3,7 +3,15 @@ attribute vec2 aTextureCoord;
 
 uniform mat4 uMVMatrix;
 uniform mat4 uPMatrix;
+uniform mat4 uNMatrix;
 uniform sampler2D heightMap;
+
+// Minimal slice of WebCGF's light struct; CGFlight.update() writes the
+// eye-space sun direction into uLight[0].position each frame.
+struct lightProperties { vec4 position; };
+uniform lightProperties uLight[1];
+
+const float AMBIENT_FLOOR = 0.15;
 
 varying vec2 vTextureCoord;
 varying float vLighting;
@@ -21,11 +29,12 @@ void main() {
     float hD = texture2D(heightMap, vTextureCoord - vec2(0.0, step)).r;
     float hU = texture2D(heightMap, vTextureCoord + vec2(0.0, step)).r;
 
-    vec3 N = normalize(vec3((hL - hR) * scale, 2.0, (hD - hU) * scale));
-    vec3 L = normalize(vec3(50.0, 70.0, 30.0));
+    vec3 Nworld = normalize(vec3((hL - hR) * scale, 2.0, (hD - hU) * scale));
+    // uLight[0].position is eye space; lift the heightmap normal to match.
+    vec3 N = normalize((uNMatrix * vec4(Nworld, 0.0)).xyz);
+    vec3 sunDir = normalize(uLight[0].position.xyz);
 
-    // Calculate lighting in vertex shader
-    vLighting = 0.3 + 0.7 * max(dot(N, L), 0.0);
+    vLighting = AMBIENT_FLOOR + (1.0 - AMBIENT_FLOOR) * max(dot(N, sunDir), 0.0);
 
     gl_Position = uPMatrix * uMVMatrix * vec4(aVertexPosition.x, aVertexPosition.y + h * scale, aVertexPosition.z, 1.0);
 }

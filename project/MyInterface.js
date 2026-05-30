@@ -11,6 +11,16 @@ export class MyInterface extends CGFinterface {
         this.gui.add(this.scene, 'displayAxis').name('Display Axis');
         this.gui.add(ds, 'restart').name('Restart Game');
 
+        
+        const sp = this.scene.game.config.environment.sunPosition;
+        const sun = { x: sp[0], y: sp[1], z: sp[2] };
+        const apply = () => this.scene.setSunPosition(sun.x, sun.y, sun.z);
+        const sunFolder = this.gui.addFolder('Sun position');
+        sunFolder.add(sun, 'x', -500, 500).step(5).name('X').onChange(apply);
+        sunFolder.add(sun, 'y',   10, 500).step(5).name('Y (height)').onChange(apply);
+        sunFolder.add(sun, 'z', -500, 500).step(5).name('Z').onChange(apply);
+        sunFolder.open();
+
         // Debug folder — collapsed by default; HUD displays the same info in-world
         const dbg = this.gui.addFolder('Debug / Status');
         dbg.add(ds, 'hp',            0, 100).step(1).listen().name('HP');

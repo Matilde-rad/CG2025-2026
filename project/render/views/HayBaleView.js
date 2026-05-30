@@ -1,4 +1,4 @@
-import { CGFappearance, CGFshader, CGFtexture } from '../../../lib/CGF.js';
+import { CGFappearance } from '../../../lib/CGF.js';
 import { MyCube } from '../primitives/MyCube.js';
 
 export class HayBaleView {
@@ -15,27 +15,16 @@ export class HayBaleView {
         this.material.setDiffuse(0.85, 0.72, 0.30, 1);
         this.material.setSpecular(0.2, 0.18, 0.10, 1);
         this.material.setShininess(8);
-
         this.material.loadTexture('textures/hay.jpg');
         this.material.setTextureWrap('REPEAT', 'REPEAT');
-
-        this.shader = new CGFshader(scene.gl, 'shaders/haybale.vert', 'shaders/haybale.frag');
-        this.texture = new CGFtexture(scene, 'textures/hay.jpg');
     }
 
-    startRender(scene) {
-        scene.setActiveShader(this.shader);
+    startRender() {
+        this.material.apply();
     }
 
     render(bale, scene) {
-        this.texture.bind(0);
-        this.shader.setUniformsValues({ uSampler: 0 });
-
         scene.scale(this.width, this.height, this.depth);
         this.body.display();
-    }
-
-    stopRender(scene) {
-        scene.setActiveShader(scene.defaultShader);
     }
 }

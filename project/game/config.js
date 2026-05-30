@@ -139,8 +139,6 @@ export const CONFIG = {
         skySlices: 32,
         skyStacks: 16,
         skyTexture: 'textures/sky.jpg',
-        skyShaderVert: 'shaders/sky.vert',
-        skyShaderFrag: 'shaders/sky.frag',
         sunPosition: [50, 300, 300],
         sunScale: 5,
         sunSlices: 16,

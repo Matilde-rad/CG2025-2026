@@ -15,7 +15,6 @@ export class Environment {
         this.skyMat.setShininess(1);
         this.skyMat.loadTexture(config.skyTexture);
         this.skyMat.setTextureWrap('REPEAT', 'REPEAT');
-        this.skyShader = new CGFshader(scene.gl, config.skyShaderVert, config.skyShaderFrag);
 
         this.cloudShader = new CGFshader(scene.gl, config.cloudShaderVert, config.cloudShaderFrag);
         this.cloudShader.setUniformsValues({
@@ -69,13 +68,11 @@ export class Environment {
     render(scene, t) {
         const cfg = this.cfg;
 
-        scene.setActiveShader(this.skyShader);
         scene.pushMatrix();
         scene.scale(cfg.skyRadius, cfg.skyRadius, cfg.skyRadius);
         this.skyMat.apply();
         this.sky.display();
         scene.popMatrix();
-        scene.setActiveShader(scene.defaultShader);
 
         scene.pushMatrix();
         scene.translate(cfg.sunPosition[0], cfg.sunPosition[1], cfg.sunPosition[2]);
