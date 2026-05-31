@@ -210,7 +210,7 @@ export const CONFIG = {
         stemHeightMax: 1.6,
         tiltMin: 0.3,
         tiltMax: 0.5,
-        // Each flower also gets a random overall size — keeps patches from
+        // Each flower also gets a random overall size, keeps patches from
         // looking like clones.
         scaleMin: 0.45,
         scaleMax: 0.85,
@@ -224,7 +224,7 @@ export const CONFIG = {
         innerRadius: 0.4,
     },
     rocks: {
-        count: 10,
+        count: 15,
         radiusMin: 3,
         radiusMax: 10,
         variants: 5,
