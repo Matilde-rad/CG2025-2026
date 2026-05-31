@@ -63,9 +63,10 @@ class GrassFieldMesh extends CGFobject {
 }
 
 export class GrassView {
-    constructor(scene, config) {
+    constructor(scene, config, boundsRadius) {
         this._scene  = scene;
         this._cfg    = config;
+        this._boundsRadius = boundsRadius;
         this.shader  = new CGFshader(scene.gl, config.shaderVert, config.shaderFrag);
         this._uFrame = {
             uTime:         0,
@@ -116,15 +117,20 @@ export class GrassView {
 
     _generatePatch(patchCount, bladesPerPatch, patchRadius, terrain, pathField, hMin, hMax) {
         const blades = [];
-        const spread = terrain.size * 0.68;
+        const boundsRadius = this._boundsRadius;
         for (let p = 0; p < patchCount; p++) {
-            const cx = (Math.random() - 0.5) * spread;
-            const cz = (Math.random() - 0.5) * spread;
+            // Pick a random patch center inside the dome. The sqrt on the
+            // distance keeps patches spread evenly instead of bunching up
+            // near the middle.
+            const patchDistance = boundsRadius * Math.sqrt(Math.random());
+            const patchAngle = Math.random() * Math.PI * 2;
+            const cx = Math.cos(patchAngle) * patchDistance;
+            const cz = Math.sin(patchAngle) * patchDistance;
             for (let b = 0; b < bladesPerPatch; b++) {
-                const a = Math.random() * Math.PI * 2;
-                const d = patchRadius * Math.sqrt(Math.random());
-                const x = cx + Math.cos(a) * d;
-                const z = cz + Math.sin(a) * d;
+                const bladeAngle = Math.random() * Math.PI * 2;
+                const bladeDistance = patchRadius * Math.sqrt(Math.random());
+                const x = cx + Math.cos(bladeAngle) * bladeDistance;
+                const z = cz + Math.sin(bladeAngle) * bladeDistance;
                 if (pathField && pathField.containsPoint(x, z)) continue;
                 blades.push({
                     x, y: terrain.heightAt(x, z), z,
