@@ -16,6 +16,12 @@ const BLADE_LOCAL_NORMALS = [
 ];
 const BLADE_LOCAL_INDICES = [0, 1, 2,  1, 0, 2,  3, 4, 5,  4, 3, 5];
 
+// CGF's CGFobject builds its index buffer as a Uint16Array, so a single merged
+// mesh can address at most 65,536 vertices. At 6 verts/blade that's 10,922
+// blades; we cap a chunk well under that and split larger fields across
+// multiple meshes so indices never wrap.
+const MAX_BLADES_PER_CHUNK = 10000;
+
 // All blades of one color group baked into a single VBO. World positions
 // are pre-multiplied; per-blade phase and per-vertex height weight ride
 // along inside texCoord (the fragment shader doesn't sample a texture).
@@ -66,8 +72,8 @@ export class GrassView {
             uWindStrength: config.windStrength,
             uWindSpeed:    config.windSpeed,
         };
-        this.greenMesh = null;
-        this.dryMesh   = null;
+        this.greenMeshes = [];
+        this.dryMeshes   = [];
         this._ready    = false;
 
         this._greenColors = {
@@ -92,11 +98,20 @@ export class GrassView {
             cfg.dryPatchRadius, terrain, pathField,
             cfg.dryBladeHeightMin, cfg.dryBladeHeightMax
         );
-        this.greenMesh = new GrassFieldMesh(this._scene, greenBlades);
-        this.dryMesh   = new GrassFieldMesh(this._scene, dryBlades);
+        this.greenMeshes = this._buildChunks(greenBlades);
+        this.dryMeshes   = this._buildChunks(dryBlades);
         this._ready    = true;
         console.log('[GrassView] buildBlades done —',
-            greenBlades.length, 'green +', dryBlades.length, 'dry blades (2 merged draws/frame)');
+            greenBlades.length, 'green +', dryBlades.length, 'dry blades (',
+            this.greenMeshes.length + this.dryMeshes.length, 'merged draws/frame)');
+    }
+
+    _buildChunks(blades) {
+        const meshes = [];
+        for (let i = 0; i < blades.length; i += MAX_BLADES_PER_CHUNK) {
+            meshes.push(new GrassFieldMesh(this._scene, blades.slice(i, i + MAX_BLADES_PER_CHUNK)));
+        }
+        return meshes;
     }
 
     _generatePatch(patchCount, bladesPerPatch, patchRadius, terrain, pathField, hMin, hMax) {
@@ -129,9 +144,9 @@ export class GrassView {
         scene.setActiveShader(this.shader);
         this.shader.setUniformsValues(this._uFrame);
         this.shader.setUniformsValues(this._greenColors);
-        this.greenMesh.display();
+        for (const m of this.greenMeshes) m.display();
         this.shader.setUniformsValues(this._dryColors);
-        this.dryMesh.display();
+        for (const m of this.dryMeshes) m.display();
         scene.setActiveShader(scene.defaultShader);
     }
 }
