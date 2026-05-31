@@ -87,7 +87,7 @@
 
 ## Implemented Features
 
-### Core Features 
+### Core Features
 
 1. **Sky, Clouds, and Sun**
 
@@ -196,25 +196,21 @@ The project uses chunk-based batch rendering to efficiently handle 1000+ flower 
    Wide-angle view showcasing the prairie environment with terrain, sky dome, clouds, and wagon.
 
    ![Screenshot 1](screenshots/project-t06g04-1.png)
-
 2. **Screenshot 2 - Flowers, Rocks, and Floor Detail**
 
    Close-up view highlighting the procedurally-generated flower patches, rock obstacles, and terrain textures with grass and dirt paths.
 
    ![Screenshot 2](screenshots/project-t06g04-2.png)
-
 3. **Screenshot 3 - Wagon Close-up**
 
    Detailed view of the covered wagon model showing geometry detail, textures, wheels, horses, and canvas canopy.
 
    ![Screenshot 3](screenshots/project-t06g04-3.png)
-
 4. **Screenshot 4 - Shader Animation (Animated GIF)**
 
    Animated demonstration of the wind shader effect on grass, showing vertex displacement and realistic swaying motion.
 
    ![Screenshot 4](screenshots/project-t06g04-4.gif)
-
 5. **Screenshot 5 - Additional Scene View**
 
    Alternative perspective of the game environment showcasing different elements of the scene.
@@ -282,6 +278,8 @@ project/
 ##### Git Tags
 
 The git tags in the project repository do not reflect the final version of each component. This is because we followed a continuous development and iterative improvement approach throughout the project. Components were refined, optimized, and enhanced multiple times as the project progressed, rather than being completed in tagged milestones. The commit history provides a more accurate representation of the project's evolution.
+
+Tags were marked on the first itteration we deemed fit for the requirements, for the tags, we created new branches containing the images required and the state at that point. It is possible to see the tag state at the milestone/`<tag-name>` branches.
 
 ##### Arrow Interpretation
 
