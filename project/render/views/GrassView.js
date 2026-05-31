@@ -69,6 +69,15 @@ export class GrassView {
         this.greenMesh = null;
         this.dryMesh   = null;
         this._ready    = false;
+
+        this._greenColors = {
+            uColorBase: [0.07, 0.28, 0.07],
+            uColorTip:  [0.07, 0.43, 0.07],
+        };
+        this._dryColors = {
+            uColorBase: [0.42, 0.32, 0.10],
+            uColorTip:  [0.78, 0.66, 0.28],
+        };
     }
 
     buildBlades(terrain, pathField) {
@@ -119,7 +128,9 @@ export class GrassView {
        
         scene.setActiveShader(this.shader);
         this.shader.setUniformsValues(this._uFrame);
+        this.shader.setUniformsValues(this._greenColors);
         this.greenMesh.display();
+        this.shader.setUniformsValues(this._dryColors);
         this.dryMesh.display();
         scene.setActiveShader(scene.defaultShader);
     }

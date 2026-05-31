@@ -2,11 +2,13 @@
 precision highp float;
 #endif
 
+uniform vec3 uColorBase;
+uniform vec3 uColorTip;
+
 varying float vHeight;
 varying float vLighting;
 
 void main() {
-    float shade = 0.28 + 0.15 * vHeight;
-    vec3 color = vec3(0.07, shade, 0.07);
+    vec3 color = mix(uColorBase, uColorTip, vHeight);
     gl_FragColor = vec4(color * vLighting, 1.0);
 }
