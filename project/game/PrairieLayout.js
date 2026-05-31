@@ -4,7 +4,9 @@ import { findFreePosition } from './spawnSampler.js';
 export class PrairieLayout {
     static seed(config) {
         const flowerPatches = [];
-        const numPatches = 10; // Number of flower patches across the prairie
+        const patchCfg = config.flowerPatches;
+        const flowerCfg = config.flower;
+        const numPatches = patchCfg.count;
         const terrainSize = config.terrain.size;
         const spread = terrainSize * 0.7; // Use 70% of terrain for patches
 
@@ -27,13 +29,24 @@ export class PrairieLayout {
         const barnExclusion  = { position: barn.position,  radius: barn.deliveryZoneRadius };
         const wagonExclusion = { position: wagon.position, radius: config.collision.wagonRadius };
 
+        const radiusSpan      = patchCfg.radiusMax - patchCfg.radiusMin;
+        const flowerCountSpan = patchCfg.flowersPerPatchMax - patchCfg.flowersPerPatchMin + 1;
+        const stemSpan        = flowerCfg.stemHeightMax - flowerCfg.stemHeightMin;
+        const tiltSpan        = flowerCfg.tiltMax - flowerCfg.tiltMin;
+        const scaleSpan       = flowerCfg.scaleMax - flowerCfg.scaleMin;
+        const randScale = () => flowerCfg.scaleMin + Math.random() * scaleSpan;
+        const randStem  = () => flowerCfg.stemHeightMin + Math.random() * stemSpan;
+      
+        const randColor = () => Math.floor(Math.random() * 256);
+
         for (let i = 0; i < numPatches; i++) {
-            const radius = 2 + Math.random() * 2; // Patch radius: 2-4 units
+            const radius = patchCfg.radiusMin + Math.random() * radiusSpan;
             const pos = findFreePosition({
                 spread,
                 pathField,
                 obstacles: [{ position: barn.position, radius: barn.radius }],
                 radius,
+                pathPadding: radius,
             });
             if (!pos) {
                 console.warn(`PrairieLayout: placed ${flowerPatches.length}/${numPatches} flower patches (sampler exhausted)`);
@@ -42,23 +55,24 @@ export class PrairieLayout {
             const centerX = pos.x;
             const centerZ = pos.z;
 
-            // Random number of flowers per patch (5-9)
-            const flowerCount = 5 + Math.floor(Math.random() * 5);
+            const flowerCount = patchCfg.flowersPerPatchMin + Math.floor(Math.random() * flowerCountSpan);
             const flowers = [];
 
             // Center flower (upright)
             flowers.push({
                 position: { x: centerX, y: 0, z: centerZ },
-                colorIndex: Math.floor(Math.random() * 7),
-                stemHeight: 1.5 + Math.random() * 1.5,
+                colorIndex: randColor(),
+                stemHeight: randStem(),
                 inclineAngle: 0,
-                inclineAmount: 0  // Upright
+                inclineAmount: 0,
+                scale: randScale(),
             });
 
             // Surrounding flowers (tilted outward)
+            const distanceSpan = Math.max(0, radius - patchCfg.innerRadius);
             for (let j = 1; j < flowerCount; j++) {
                 const angle = (j / (flowerCount - 1)) * Math.PI * 2 + Math.random() * 0.3; // Evenly distributed
-                const distance = 0.4 + Math.random() * 0.4; // 0.4-0.8 units from center (closer together)
+                const distance = patchCfg.innerRadius + Math.random() * distanceSpan;
                 const offsetX = Math.cos(angle) * distance;
                 const offsetZ = Math.sin(angle) * distance;
 
@@ -68,10 +82,11 @@ export class PrairieLayout {
                         y: 0,
                         z: centerZ + offsetZ
                     },
-                    colorIndex: Math.floor(Math.random() * 7),
-                    stemHeight: 1.5 + Math.random() * 1.5,
+                    colorIndex: randColor(),
+                    stemHeight: randStem(),
                     inclineAngle: angle,  // Tilt away from center
-                    inclineAmount: 0.3 + Math.random() * 0.2  // Tilt 0.3-0.5 rad (~17-29°)
+                    inclineAmount: flowerCfg.tiltMin + Math.random() * tiltSpan,
+                    scale: randScale(),
                 });
             }
 

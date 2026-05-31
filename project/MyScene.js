@@ -61,6 +61,7 @@ export class MyScene extends CGFscene {
             this.views.deliveryRing.buildMesh(this.game.world.terrain, this.game.world.barn.position);
             this.views.grass.buildBlades(this.game.world.terrain, this.game.world.pathField);
             this._bakeGroundHeights();
+            this.views.flower.buildBatch(this.game.world.flowers);
         });
 
         this.displayAxis = true;
@@ -110,6 +111,10 @@ export class MyScene extends CGFscene {
         if (oldHeightData) {
             this.game.world.terrain.heightData = oldHeightData;
             this._bakeGroundHeights();
+            // Rebuild grass for the new paths, otherwise blades stay where
+            // the old paths used to be.
+            this.views.grass.buildBlades(this.game.world.terrain, this.game.world.pathField);
+            this.views.flower.buildBatch(this.game.world.flowers);
         }
         this._lastDmgTimer  = 0;
         this._lastHealTimer = 0;
@@ -391,12 +396,7 @@ export class MyScene extends CGFscene {
         }
         this.views.rock.stopRender(this);
 
-        for (const flower of w.flowers) {
-            this.pushMatrix();
-            this.translate(flower.position.x, flower.groundY ?? 0, flower.position.z);
-            this.views.flower.render(flower, this);
-            this.popMatrix();
-        }
+        this.views.flower.renderAll();
 
         const chunkCfg   = CONFIG.chunks;
         const wagonChunk = chunkOf(w.wagon.position, chunkCfg.size);

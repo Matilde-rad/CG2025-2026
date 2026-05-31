@@ -141,7 +141,7 @@ export const CONFIG = {
         skySlices: 32,
         skyStacks: 16,
         skyTexture: 'textures/sky.jpg',
-        sunPosition: [50, 300, 300],
+        sunPosition: [230, 95, 35],
         sunScale: 5,
         sunSlices: 16,
         sunStacks: 16,
@@ -205,6 +205,23 @@ export const CONFIG = {
         petalZOffset: 0.08,
         petalRotation: Math.PI / 3,
         centerScale: 0.08,
+        // Stem height and outward tilt are picked per flower from these ranges.
+        stemHeightMin: 0.8,
+        stemHeightMax: 1.6,
+        tiltMin: 0.3,
+        tiltMax: 0.5,
+        // Each flower also gets a random overall size — keeps patches from
+        // looking like clones.
+        scaleMin: 0.45,
+        scaleMax: 0.85,
+    },
+    flowerPatches: {
+        count: 1000,
+        radiusMin: 1.5,
+        radiusMax: 9.0,
+        flowersPerPatchMin: 6,
+        flowersPerPatchMax: 30,
+        innerRadius: 0.4,
     },
     rocks: {
         count: 10,
@@ -300,13 +317,13 @@ export const CONFIG = {
     },
     grass: {
         // Dense green patches
-        patchCount:       100,
+        patchCount:       250,
         bladesPerPatch:   30,
         patchRadius:      10.0,
         bladeHeightMin:   0.75,
         bladeHeightMax:   5,
         // Dead/dry patches
-        dryPatchCount:    100,
+        dryPatchCount:    1000,
         dryBladesPerPatch: 45,
         dryPatchRadius:   3.5,
         dryBladeHeightMin: 1,
