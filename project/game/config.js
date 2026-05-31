@@ -240,6 +240,7 @@ export const CONFIG = {
         count: 10,
         radius: 2,
         respawnRetryDelay: 1.0,
+        visibilityRadius: 60,
         widthRatio: 1.4,
         heightRatio: 1.2,
         depthRatio: 1.5,
@@ -307,10 +308,6 @@ export const CONFIG = {
     },
     rng: {
         seed: 42,
-    },
-    chunks: {
-        size: 25,
-        visibilityRange: 1,
     },
     camera: {
         targetLift: 3,

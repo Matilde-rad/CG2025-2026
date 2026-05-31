@@ -17,7 +17,6 @@ import { DeliveryRingView } from './render/views/DeliveryRingView.js';
 import { ArrowView } from './render/views/ArrowView.js';
 import { GrassView } from './render/views/GrassView.js';
 import { InputState } from './controls/InputState.js';
-import { chunkOf, chunkChebyshev } from './world/chunks.js';
 
 export class MyScene extends CGFscene {
     constructor() { super(); }
@@ -395,13 +394,16 @@ export class MyScene extends CGFscene {
 
         this.views.flower.renderAll();
 
-        const chunkCfg   = CONFIG.chunks;
-        const wagonChunk = chunkOf(w.wagon.position, chunkCfg.size);
+        const maxR  = CONFIG.bales.visibilityRadius;
+        const maxR2 = maxR * maxR;
+        const wx = w.wagon.position.x;
+        const wz = w.wagon.position.z;
         this.views.bale.startRender(this);
         for (const bale of w.bales) {
             if (!bale.visible) continue;
-            const bc = chunkOf(bale.position, chunkCfg.size);
-            if (chunkChebyshev(wagonChunk, bc) > chunkCfg.visibilityRange) continue;
+            const dx = bale.position.x - wx;
+            const dz = bale.position.z - wz;
+            if (dx * dx + dz * dz > maxR2) continue;
             this.pushMatrix();
             this.translate(
                 bale.position.x,
