@@ -191,18 +191,35 @@ The project uses chunk-based batch rendering to efficiently handle 1000+ flower 
 
 ## Screenshots
 
-[TODO: Add links or embed 5 required screenshots showing different aspects of the game]
+1. **Screenshot 1 - Overall Scene Overview**
 
-1. **Screenshot 1** - [Description]
-   ![Screenshot 1](path/to/screenshot1.png)
-2. **Screenshot 2** - [Description]
-   ![Screenshot 2](path/to/screenshot2.png)
-3. **Screenshot 3** - [Description]
-   ![Screenshot 3](path/to/screenshot3.png)
-4. **Screenshot 4** - [Description]
-   ![Screenshot 4](path/to/screenshot4.png)
-5. **Screenshot 5** - [Description]
-   ![Screenshot 5](path/to/screenshot5.png)
+   Wide-angle view showcasing the prairie environment with terrain, sky dome, clouds, and wagon.
+
+   ![Screenshot 1](screenshots/project-t06g04-1.png)
+
+2. **Screenshot 2 - Flowers, Rocks, and Floor Detail**
+
+   Close-up view highlighting the procedurally-generated flower patches, rock obstacles, and terrain textures with grass and dirt paths.
+
+   ![Screenshot 2](screenshots/project-t06g04-2.png)
+
+3. **Screenshot 3 - Wagon Close-up**
+
+   Detailed view of the covered wagon model showing geometry detail, textures, wheels, horses, and canvas canopy.
+
+   ![Screenshot 3](screenshots/project-t06g04-3.png)
+
+4. **Screenshot 4 - Shader Animation (Animated GIF)**
+
+   Animated demonstration of the wind shader effect on grass, showing vertex displacement and realistic swaying motion.
+
+   ![Screenshot 4](screenshots/project-t06g04-4.gif)
+
+5. **Screenshot 5 - Additional Scene View**
+
+   Alternative perspective of the game environment showcasing different elements of the scene.
+
+   ![Screenshot 5](screenshots/project-t06g04-5.png)
 
 ---
 
