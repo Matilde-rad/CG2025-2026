@@ -120,15 +120,12 @@ export class MyScene extends CGFscene {
         this._lastHealTimer = 0;
     }
 
-    // Rocks, flowers, barn, and the demo wheel never move — bake their
-    // ground Y once instead of walking the heightmap every frame.
     _bakeGroundHeights() {
         const w = this.game.world;
         const t = w.terrain;
         for (const r of w.rocks)   r.groundY   = t.heightAt(r.position.x, r.position.z);
         for (const f of w.flowers) f.groundY   = t.heightAt(f.position.x, f.position.z);
         w.barn.groundY = t.heightAt(w.barn.position.x, w.barn.position.z);
-        this._sampleWheelY = t.heightAt(5, 5);
     }
 
     initCameras() {
@@ -408,7 +405,7 @@ export class MyScene extends CGFscene {
             this.pushMatrix();
             this.translate(
                 bale.position.x,
-                w.terrain.heightAt(bale.position.x, bale.position.z) + this.views.bale.height / 2,
+                w.terrain.heightAt(bale.position.x, bale.position.z),
                 bale.position.z
             );
             this.views.bale.render(bale, this);
@@ -429,14 +426,6 @@ export class MyScene extends CGFscene {
         this.popMatrix();
       
         this.views.wagon.render(w.wagon, w.terrain, this, this.views.bale, w.balesById);
-
-        const wheelX = 5, wheelZ = 5;
-        const wheelY = this._sampleWheelY ?? 0;
-        this.pushMatrix();
-        this.translate(wheelX, wheelY + this.views.wheel.outerRadius, wheelZ);
-        this.rotate(Math.PI / 2, 1, 0, 0);
-        this.views.wheel.render(null, this);
-        this.popMatrix();
 
         const targetId = w.runState.arrowTargetBaleId;
         if (targetId !== null && w.runState.phase === 'playing') {
