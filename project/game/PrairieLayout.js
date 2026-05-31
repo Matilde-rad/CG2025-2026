@@ -8,7 +8,8 @@ export class PrairieLayout {
         const flowerCfg = config.flower;
         const numPatches = patchCfg.count;
         const terrainSize = config.terrain.size;
-        const spread = terrainSize * 0.7; // Use 70% of terrain for patches
+        // Scatter everything inside the dome so nothing pokes past the horizon.
+        const scatterRadius = config.environment.skyRadius;
 
         const barn = {
             position: { ...config.barn.position },
@@ -42,7 +43,7 @@ export class PrairieLayout {
         for (let i = 0; i < numPatches; i++) {
             const radius = patchCfg.radiusMin + Math.random() * radiusSpan;
             const pos = findFreePosition({
-                spread,
+                boundsRadius: scatterRadius,
                 pathField,
                 obstacles: [{ position: barn.position, radius: barn.radius }],
                 radius,
@@ -97,8 +98,8 @@ export class PrairieLayout {
         }
 
         const baseExclusions = [barnExclusion, wagonExclusion];
-        const rocks = PrairieLayout._scatterRocks(config, spread, pathField, baseExclusions);
-        const bales = PrairieLayout._scatterBales(config, spread, pathField, [...baseExclusions, ...rocks]);
+        const rocks = PrairieLayout._scatterRocks(config, scatterRadius, pathField, baseExclusions);
+        const bales = PrairieLayout._scatterBales(config, scatterRadius, pathField, [...baseExclusions, ...rocks]);
 
         return {
             wagon,
@@ -189,13 +190,13 @@ export class PrairieLayout {
         return a * (1 - sy) + b * sy;
     }
 
-    static _scatterRocks(config, spread, pathField, baseExclusions) {
+    static _scatterRocks(config, scatterRadius, pathField, baseExclusions) {
         const cfg = config.rocks;
         const rocks = [];
         const obstacles = [...baseExclusions];
         for (let i = 0; i < cfg.count; i++) {
             const radius = cfg.radiusMin + Math.random() * (cfg.radiusMax - cfg.radiusMin);
-            const pos = findFreePosition({ spread, pathField, obstacles, radius, pathPadding: radius });
+            const pos = findFreePosition({ boundsRadius: scatterRadius, pathField, obstacles, radius, pathPadding: radius });
             if (!pos) {
                 console.warn(`PrairieLayout: placed ${rocks.length}/${cfg.count} rocks (sampler exhausted)`);
                 break;
@@ -212,12 +213,12 @@ export class PrairieLayout {
         return rocks;
     }
 
-    static _scatterBales(config, spread, pathField, baseExclusions) {
+    static _scatterBales(config, scatterRadius, pathField, baseExclusions) {
         const cfg = config.bales;
         const bales = [];
         const obstacles = [...baseExclusions];
         for (let i = 0; i < cfg.count; i++) {
-            const pos = findFreePosition({ spread, pathField, obstacles, radius: cfg.radius });
+            const pos = findFreePosition({ boundsRadius: scatterRadius, pathField, obstacles, radius: cfg.radius });
             if (!pos) {
                 console.warn(`PrairieLayout: placed ${bales.length}/${cfg.count} bales (sampler exhausted)`);
                 break;

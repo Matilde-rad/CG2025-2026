@@ -53,7 +53,7 @@ export class MyScene extends CGFscene {
             barn:    new BarnView(this, CONFIG.barn),
             deliveryRing: new DeliveryRingView(this, CONFIG.barn),
             arrow:   new ArrowView(this, CONFIG.arrow),
-            grass:   new GrassView(this, CONFIG.grass),
+            grass:   new GrassView(this, CONFIG.grass, CONFIG.environment.skyRadius),
         };
 
         loadHeightmap(CONFIG.terrain.heightmapPath, data => {
